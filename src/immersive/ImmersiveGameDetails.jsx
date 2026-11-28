@@ -43,6 +43,7 @@ import { alpha } from "@mui/material/styles";
 import { invoke, convertFileSrc } from "@tauri-apps/api/core";
 import { useAppTheme } from "../ThemeContext";
 import GameScreenshotsSection from "../components/game/GameScreenshotsSection";
+import GameTitleText from "../components/game/GameTitleText";
 import GameAchievementsSection from "../components/game/GameAchievementsSection";
 import CollectionPickerDialog from "../components/game/CollectionPickerDialog";
 import PersonalGameFieldsDialog from "../components/game/PersonalGameFieldsDialog";
@@ -406,7 +407,7 @@ export default function ImmersiveGameDetails({
           </Stack>
 
           <Typography variant="h3" sx={{ fontWeight: 800, letterSpacing: "-0.5px", mb: 1, color: "text.primary" }}>
-            {game.name}
+            <GameTitleText title={game.name} />
           </Typography>
           {communityRating && (
             <Stack direction="row" spacing={0.75} alignItems="center" sx={{ mb: 1.5 }}>

@@ -48,6 +48,7 @@ import TagIcon from "@mui/icons-material/Tag";
 import FolderSpecialIcon from "@mui/icons-material/FolderSpecial";
 import StarOutlineIcon from "@mui/icons-material/StarOutline";
 import GameScreenshotsSection from "./game/GameScreenshotsSection";
+import GameTitleText from "./game/GameTitleText";
 import GameAchievementsSection from "./game/GameAchievementsSection";
 import CollectionPickerDialog from "./game/CollectionPickerDialog";
 import PersonalGameFieldsDialog from "./game/PersonalGameFieldsDialog";
@@ -497,7 +498,7 @@ export default function GameDetails({
             }}
           >
             <Typography variant="h4" sx={{ fontWeight: 700, color: "#fff" }}>
-              {game.name}
+              <GameTitleText title={game.name} />
             </Typography>
           </Box>
         </Box>
@@ -520,7 +521,7 @@ export default function GameDetails({
           <Box sx={{ flex: 1 }}>
             {!showCover && (
               <Typography variant="h4" gutterBottom>
-                {game.name}
+                <GameTitleText title={game.name} />
               </Typography>
             )}
 
