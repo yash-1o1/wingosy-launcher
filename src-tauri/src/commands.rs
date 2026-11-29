@@ -284,48 +284,52 @@ fn validate_game_paths(games: Vec<Game>, db: &Database) -> Vec<Game> {
 
 /// Try to discover a ROM file in expected locations
 fn discover_rom_file(game: &Game, config: &AppConfig) -> Option<String> {
-    let roms_dir = config.roms_dir();
-    let platform_dir = roms_dir.join(&game.platform_id);
-    
-    if !platform_dir.exists() {
-        return None;
-    }
-    
-    // Normalize game name for matching
+    let platform_dir = config.roms_dir().join(&game.platform_id);
+    find_rom_match(&platform_dir, game).map(|path| path.to_string_lossy().into_owned())
+}
+
+fn find_rom_match(platform_dir: &Path, game: &Game) -> Option<PathBuf> {
+    let original_path = Path::new(&game.file_path);
+    let expected_filename = original_path
+        .file_name()
+        .and_then(|name| name.to_str())
+        .map(|name| ensure_rom_extension(name, &game.platform_id));
     let normalized_name = normalize_for_match(&game.name);
-    
-    // Also try matching the file_path (which contains the original filename)
-    let file_path_stem = std::path::Path::new(&game.file_path)
+    let original_stem = original_path
         .file_stem()
-        .and_then(|s| s.to_str())
+        .and_then(|stem| stem.to_str())
         .map(normalize_for_match);
-    
-    // Search for matching files
-    if let Ok(entries) = std::fs::read_dir(&platform_dir) {
-        for entry in entries.filter_map(|e| e.ok()) {
-            let path = entry.path();
-            if path.is_file() && !crate::scanner::is_macos_resource_fork(&path) {
-                if let Some(stem) = path.file_stem().and_then(|s| s.to_str()) {
-                    let normalized_stem = normalize_for_match(stem);
-                    
-                    // Match by game name or original filename
-                    if normalized_stem == normalized_name {
-                        tracing::debug!("[Discovery] Found ROM by name: {:?}", path);
-                        return Some(path.to_string_lossy().to_string());
-                    }
-                    
-                    if let Some(ref fp_stem) = file_path_stem {
-                        if &normalized_stem == fp_stem {
-                            tracing::debug!("[Discovery] Found ROM by filename: {:?}", path);
-                            return Some(path.to_string_lossy().to_string());
-                        }
-                    }
-                }
+
+    let mut exact = Vec::new();
+    let mut fallback = Vec::new();
+    for entry in std::fs::read_dir(platform_dir).ok()? {
+        let path = entry.ok()?.path();
+        if !path.is_file() || crate::scanner::is_macos_resource_fork(&path) {
+            continue;
+        }
+        let filename = path.file_name().and_then(|name| name.to_str());
+        if filename
+            .zip(expected_filename.as_deref())
+            .is_some_and(|(filename, expected)| filename.eq_ignore_ascii_case(expected))
+        {
+            exact.push(path);
+            continue;
+        }
+        if let Some(stem) = path.file_stem().and_then(|stem| stem.to_str()) {
+            let stem = normalize_for_match(stem);
+            if !stem.is_empty()
+                && (stem == normalized_name || original_stem.as_deref() == Some(stem.as_str()))
+            {
+                fallback.push(path);
             }
         }
     }
-    
-    None
+
+    match (exact.len(), fallback.len()) {
+        (1, _) => exact.pop(),
+        (0, 1) => fallback.pop(),
+        _ => None,
+    }
 }
 
 /// Normalize a string for fuzzy matching (like Argosy does)
@@ -3198,6 +3202,35 @@ pub async fn install_signed_app_update(app: tauri::AppHandle, channel: String) -
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn rom_rediscovery_prefers_the_download_filename_to_title_matches() {
+        let dir = tempfile::tempdir().unwrap();
+        let game = Game::new(
+            "Racing Game".into(),
+            "Racing Game [USA]".into(),
+            "gba".into(),
+        );
+        let exact = dir.path().join("racing game [usa].GBA");
+        for path in [dir.path().join("Racing_Game.gba"), exact.clone()] {
+            std::fs::write(path, b"test ROM").unwrap();
+        }
+
+        assert_eq!(find_rom_match(dir.path(), &game), Some(exact));
+    }
+
+    #[test]
+    fn rom_rediscovery_requires_an_unambiguous_fallback() {
+        let dir = tempfile::tempdir().unwrap();
+        let game = Game::new("Racing Game".into(), "US Release.gba".into(), "gba".into());
+        let title_match = dir.path().join("Racing_Game.gba");
+        std::fs::write(&title_match, b"test ROM").unwrap();
+        std::fs::write(dir.path().join("Racing Game 2.gba"), b"other game").unwrap();
+        assert_eq!(find_rom_match(dir.path(), &game), Some(title_match));
+
+        std::fs::write(dir.path().join("US_Release.gba"), b"another match").unwrap();
+        assert_eq!(find_rom_match(dir.path(), &game), None);
+    }
 
     #[tokio::test]
     async fn test_delete_file_off_main_removes_file() {
