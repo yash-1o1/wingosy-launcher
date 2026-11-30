@@ -14,7 +14,7 @@ function renderDialog(props = {}) {
     <MuiTestProvider>
       <SaveSyncConflictDialog
         conflict={conflict}
-        onKeepServer={vi.fn()}
+        onSkipUpload={vi.fn()}
         onOverwrite={vi.fn()}
         {...props}
       />
@@ -27,25 +27,40 @@ afterEach(cleanup);
 describe("SaveSyncConflictDialog", () => {
   it("defaults focus to the non-destructive choice and supports horizontal navigation", async () => {
     renderDialog();
-    const keep = screen.getByRole("button", { name: "Keep RomM save" });
-    const overwrite = screen.getByRole("button", { name: "Overwrite RomM save" });
+    const skip = screen.getByRole("button", { name: "Skip upload" });
+    const overwrite = screen.getByRole("button", { name: "Replace RomM save" });
 
-    await waitFor(() => expect(keep).toHaveFocus());
-    fireEvent.keyDown(screen.getByRole("dialog"), { key: "ArrowLeft" });
-    expect(keep).toHaveFocus();
+    await waitFor(() => expect(skip).toHaveFocus());
+    expect(skip.nextElementSibling).toBe(overwrite);
     fireEvent.keyDown(screen.getByRole("dialog"), { key: "ArrowRight" });
     expect(overwrite).toHaveFocus();
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "ArrowLeft" });
+    expect(skip).toHaveFocus();
+  });
+
+  it("only calls the overwrite action from the replacement button", () => {
+    const onSkipUpload = vi.fn();
+    const onOverwrite = vi.fn();
+    renderDialog({ onSkipUpload, onOverwrite });
+
+    fireEvent.click(screen.getByRole("button", { name: "Skip upload" }));
+    expect(onSkipUpload).toHaveBeenCalledOnce();
+    expect(onOverwrite).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Replace RomM save" }));
+    expect(onOverwrite).toHaveBeenCalledOnce();
+    expect(onSkipUpload).toHaveBeenCalledOnce();
   });
 
   it("keeps overwrite explicit and disables dismissal while it is running", () => {
-    const onKeepServer = vi.fn();
+    const onSkipUpload = vi.fn();
     const onOverwrite = vi.fn();
-    renderDialog({ onKeepServer, onOverwrite, overwriting: true });
+    renderDialog({ onSkipUpload, onOverwrite, overwriting: true });
 
-    expect(screen.getByRole("button", { name: "Overwriting…" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Keep RomM save" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Replacing…" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Skip upload" })).toBeDisabled();
     fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
-    expect(onKeepServer).not.toHaveBeenCalled();
+    expect(onSkipUpload).not.toHaveBeenCalled();
     expect(onOverwrite).not.toHaveBeenCalled();
   });
 });

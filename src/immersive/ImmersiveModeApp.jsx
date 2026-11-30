@@ -143,7 +143,7 @@ export default function ImmersiveModeApp({
     }
   }, [loadData]);
 
-  const keepServerSave = useCallback(() => {
+  const skipSaveUpload = useCallback(() => {
     if (saveSyncOverwritePending) return;
     setSaveSyncConflict(null);
     setSaveSyncOverwriteError("");
@@ -364,7 +364,7 @@ export default function ImmersiveModeApp({
         conflict={saveSyncConflict}
         overwriting={saveSyncOverwritePending}
         error={saveSyncOverwriteError}
-        onKeepServer={keepServerSave}
+        onSkipUpload={skipSaveUpload}
         onOverwrite={overwriteServerSave}
       />
     </Box>

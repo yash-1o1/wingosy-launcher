@@ -12,15 +12,15 @@ export default function SaveSyncConflictDialog({
   conflict,
   overwriting = false,
   error = "",
-  onKeepServer,
+  onSkipUpload,
   onOverwrite,
 }) {
-  const keepButtonRef = useRef(null);
+  const skipButtonRef = useRef(null);
   const overwriteButtonRef = useRef(null);
   const open = Boolean(conflict);
 
   useEffect(() => {
-    if (open && !overwriting) keepButtonRef.current?.focus();
+    if (open && !overwriting) skipButtonRef.current?.focus();
   }, [open, overwriting]);
 
   function handleKeyDown(event) {
@@ -28,7 +28,7 @@ export default function SaveSyncConflictDialog({
     if (overwriting) return;
     if (event.key === "ArrowLeft") {
       event.preventDefault();
-      keepButtonRef.current?.focus();
+      skipButtonRef.current?.focus();
     } else if (event.key === "ArrowRight") {
       event.preventDefault();
       overwriteButtonRef.current?.focus();
@@ -38,22 +38,20 @@ export default function SaveSyncConflictDialog({
   return (
     <Dialog
       open={open}
-      onClose={overwriting ? undefined : onKeepServer}
+      onClose={overwriting ? undefined : onSkipUpload}
       onKeyDown={handleKeyDown}
       aria-describedby="save-sync-conflict-description"
       maxWidth="sm"
       fullWidth
     >
-      <DialogTitle>Save sync needs your choice</DialogTitle>
+      <DialogTitle>Save upload blocked</DialogTitle>
       <DialogContent>
         <Stack spacing={2}>
           <DialogContentText id="save-sync-conflict-description">
             RomM has a newer or conflicting save for <strong>{conflict?.game_name}</strong>.
-            Wingosy kept both copies unchanged and blocked the automatic upload.
           </DialogContentText>
           <DialogContentText>
-            Keep the RomM copy, or explicitly replace it with the local save from this PC.
-            Your local save remains on this PC either way.
+            Skip the upload to keep both copies. Replacing the RomM save uploads the local copy and leaves it on this PC.
           </DialogContentText>
           {conflict?.reason ? <Alert severity="warning">{conflict.reason}</Alert> : null}
           {error ? <Alert severity="error">{error}</Alert> : null}
@@ -61,21 +59,21 @@ export default function SaveSyncConflictDialog({
       </DialogContent>
       <DialogActions>
         <Button
+          ref={skipButtonRef}
+          variant="contained"
+          disabled={overwriting}
+          onClick={onSkipUpload}
+          autoFocus
+        >
+          Skip upload
+        </Button>
+        <Button
           ref={overwriteButtonRef}
           color="error"
           disabled={overwriting}
           onClick={onOverwrite}
         >
-          {overwriting ? "Overwriting…" : "Overwrite RomM save"}
-        </Button>
-        <Button
-          ref={keepButtonRef}
-          variant="contained"
-          disabled={overwriting}
-          onClick={onKeepServer}
-          autoFocus
-        >
-          Keep RomM save
+          {overwriting ? "Replacing…" : "Replace RomM save"}
         </Button>
       </DialogActions>
     </Dialog>

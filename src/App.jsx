@@ -361,7 +361,7 @@ function App() {
     }
   }
 
-  function keepServerSave() {
+  function skipSaveUpload() {
     if (saveSyncOverwritePending) return;
     setSaveSyncConflict(null);
     setSaveSyncOverwriteError("");
@@ -718,7 +718,7 @@ function App() {
         conflict={saveSyncConflict}
         overwriting={saveSyncOverwritePending}
         error={saveSyncOverwriteError}
-        onKeepServer={keepServerSave}
+        onSkipUpload={skipSaveUpload}
         onOverwrite={overwriteServerSave}
       />
     </AppShell>
