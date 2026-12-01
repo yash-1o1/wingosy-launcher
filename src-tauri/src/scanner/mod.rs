@@ -1,9 +1,10 @@
 use anyhow::Result;
+use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use tokio::sync::mpsc;
 use walkdir::WalkDir;
 
-use crate::models::{detect_platform_by_extension, Game, Platform};
+use crate::models::{default_platforms, detect_platform_by_extension, Game, Platform};
 
 pub(crate) fn is_macos_resource_fork(path: &Path) -> bool {
     path.file_name()
@@ -98,10 +99,11 @@ impl RomScanner {
             WalkDir::new(directory).max_depth(1)
         };
 
-        let extensions: Vec<String> = self
+        let extensions: HashSet<String> = self
             .platforms
             .iter()
-            .flat_map(|p| p.extensions.clone())
+            .chain(default_platforms().iter())
+            .flat_map(|platform| &platform.extensions)
             .map(|e| e.to_lowercase())
             .collect();
 
@@ -324,6 +326,25 @@ mod tests {
         ];
         let scanner = RomScanner::new(platforms);
         assert_eq!(scanner.platforms.len(), 1);
+    }
+
+    #[tokio::test]
+    async fn scan_finds_zcci_with_stale_platform_metadata() {
+        let directory = tempfile::tempdir().unwrap();
+        let rom_path = directory.path().join("Sample Game.ZCCI");
+        std::fs::write(&rom_path, b"test fixture").unwrap();
+        std::fs::write(directory.path().join("notes.txt"), b"not a ROM").unwrap();
+        let scanner = RomScanner::new(vec![Platform::new("3ds", "Nintendo 3DS", vec![])]);
+        let (sender, _receiver) = mpsc::channel(8);
+
+        let games = scanner.scan(directory.path(), false, sender).await.unwrap();
+
+        assert_eq!(games.len(), 1);
+        assert_eq!(games[0].platform_id, "3ds");
+        assert_eq!(
+            games[0].local_file_path.as_deref().map(Path::new),
+            Some(rom_path.as_path())
+        );
     }
 
     #[test]

@@ -565,11 +565,13 @@ mod tests {
         assert!(!pattern.is_match("azahar-windows-mxe-2126.1.2-installer.exe"));
 
         emulator.executable_path = Some(PathBuf::from("C:/Emulators/Azahar/azahar.exe"));
-        let (executable, args) = emulator
-            .build_launch_command("C:/Roms/Game.3ds")
-            .expect("Azahar launch command");
-        assert_eq!(executable, PathBuf::from("C:/Emulators/Azahar/azahar.exe"));
-        assert_eq!(args, vec!["C:/Roms/Game.3ds"]);
+        for path in ["C:/Roms/Game.3ds", "C:/Roms/Game.zcci"] {
+            let (executable, args) = emulator
+                .build_launch_command(path)
+                .expect("Azahar launch command");
+            assert_eq!(executable, PathBuf::from("C:/Emulators/Azahar/azahar.exe"));
+            assert_eq!(args, vec![path]);
+        }
     }
 
     #[test]

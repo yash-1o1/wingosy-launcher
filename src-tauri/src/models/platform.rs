@@ -71,7 +71,11 @@ pub fn default_platforms() -> Vec<Platform> {
         Platform::new("gbc", "Game Boy Color", vec![".gbc"]),
         Platform::new("gba", "Game Boy Advance", vec![".gba"]),
         Platform::new("nds", "Nintendo DS", vec![".nds"]),
-        Platform::new("3ds", "Nintendo 3DS", vec![".3ds", ".cia", ".cci", ".cxi"]),
+        Platform::new(
+            "3ds",
+            "Nintendo 3DS",
+            vec![".3ds", ".cia", ".cci", ".cxi", ".zcci"],
+        ),
         Platform::new("psx", "PlayStation", vec![".bin", ".cue", ".iso", ".chd", ".pbp"]),
         Platform::new("ps2", "PlayStation 2", vec![".iso", ".bin", ".chd"]),
         Platform::new("ps3", "PlayStation 3", vec![".iso", ".pkg"]),
