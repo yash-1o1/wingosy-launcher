@@ -22,9 +22,9 @@ branding, release metadata, obsolete intermediate fixes, or code verbatim.
 - Argosy: `C:\Users\yash6\repos\argosy-launcher`
 - Wingosy: `C:\Users\yash6\repos\wingosy-launcher`
 - Argosy first commit: `900808dc5c938f0e42b779b4c1240a41d8bc4414` — Initial commit: Argosy Launcher
-- Argosy baseline observed: `98284e003c6d28cca6e055351f80f44536eac247` — verified 2026-11-30
-- Baseline history size: 3,937 commits on `origin/main`
-- Wingosy baseline observed: `907af4b` — 2026-11-30 synced `origin/main`
+- Argosy baseline observed: `f95d7cba30eddbaada79e57c7e52cbc73fbe8535` — verified 2026-12-01
+- Baseline history size: 3,997 commits on `origin/main`
+- Wingosy baseline observed: `6c8041d` — 2026-12-01 synced `origin/main`
 - Audit direction: oldest → newest, first-parent-independent chronological order from `git log --reverse origin/main`
 
 ### Baseline correction (2026-09-23)
@@ -335,6 +335,12 @@ Argosy `origin/main` advanced to `98284e0` with 3,937 commits. The stored
 cursor remained valid at commit 562 (`4817f9d`), followed by commit 563
 (`d0f046a`). The run continued through commit 567.
 
+### Baseline refresh (2026-12-01)
+
+Argosy `origin/main` advanced to `f95d7cb` with 3,997 commits. The stored
+cursor remained valid at commit 601 (`28431fa`), followed by commit 602
+(`68c2121`). The run continued through commit 621.
+
 ### Local verification constraints
 
 Recorded 2026-09-21 so future runs do not rediscover them:
@@ -392,11 +398,11 @@ code paths still relies on CI on `windows-latest`.
 
 ## Audit cursor
 
-- Last fully audited Argosy commit: `28431fa83d12e89a135236aa36cf4302375906ca`
-- Next Argosy commit: `68c2121807dcd4f41890bc954525cb1574335e40`
-- Audited: 601 / 3,937 baseline commits
-- Portable candidates waiting: 142
-- Last tracker update: 2026-11-30
+- Last fully audited Argosy commit: `84179841e014c84acd44ce7eaa9b15c275881d89`
+- Next Argosy commit: `392e2c5a97df29a321c6af845360f529e50b3d7a`
+- Audited: 621 / 3,997 baseline commits
+- Portable candidates waiting: 145
+- Last tracker update: 2026-12-01
 
 The first automated parity run must begin with `900808d`. A run may inspect as
 many consecutive commits as needed to locate one or two coherent features, but
@@ -1007,6 +1013,26 @@ must record every inspected commit before advancing this cursor.
 | 599 | `0dcd509` | 2026-02-05 | Fix orphaned save data on platform purge and add save cache management | candidate | Track stale save-cache metadata and path invalidation with the existing recovery backlog. Distinguish regenerable metadata from pending uploads and recovery backups before offering any cleanup. |
 | 600 | `2691972` | 2026-02-05 | Align in-game shader chain buttons with settings UI | not-portable | Aligns gamepad shortcuts between Argosy's two embedded shader editors. |
 | 601 | `28431fa` | 2026-02-05 | Clarify sync conflict button labels to avoid ambiguity | implemented | The shared desktop and Immersive dialog describes skipping the upload or replacing the RomM copy from this PC. Skip is the default and the displayed action order matches horizontal navigation. |
+| 602 | `68c2121` | 2026-02-05 | Bump version to 0.18.1-beta.17 | non-feature | Android release metadata. |
+| 603 | `930c2e2` | 2026-02-05 | Support dynamic refresh rate changes from libretro cores | not-portable | Argosy handles libretro timing callbacks inside its native audio and frame-pacing pipeline. Wingosy delegates both to the external emulator. |
+| 604 | `3b7ac7b` | 2026-02-05 | Add frame overlay support with in-game picker | not-portable | Overlay rendering, live frame previews, and per-platform application depend on Argosy hosting the emulator's video output. |
+| 605 | `78e90fc` | 2026-02-05 | Fix platform settings display for Filter and Frame | not-portable | Repairs Argosy's embedded shader/frame settings presentation and activation. |
+| 606 | `23be689` | 2026-02-05 | Add shader stack QoL improvements | not-portable | Changes navigation and layout inside Argosy's embedded shader editor. |
+| 607 | `15ccd85` | 2026-02-05 | Fix shader chain rendering and in-game frame picker | not-portable | Corrects embedded multipass output routing and the in-game overlay catalog. |
+| 608 | `10ee7bb` | 2026-02-05 | Fix crash on GLES-incompatible shaders with graceful fallback | not-portable | An embedded GLES shader fallback. Wingosy launches external emulator processes and does not compile their shaders. |
+| 609 | `53702de` | 2026-02-05 | Add zcci support and remove 3DS extension switcher | implemented | `b7e0631` recognizes `.zcci` as Nintendo 3DS and includes current built-in extension definitions when scanning older or RomM-synced libraries. Azahar receives the original filename. [Azahar 2123 release notes](https://github.com/azahar-emu/azahar/releases/tag/2123) |
+| 610 | `1b8941d` | 2026-02-05 | Fix Resync Platform to sync all RomM platforms with same slug | candidate | Wingosy fetches one RomM platform ID but reconciles stale games across the normalized local platform. A grouped resync should fetch every matching source before removing stale entries and preserve sibling entries when any source fails. |
+| 611 | `52d926f` | 2026-02-05 | Add Enable Built-in Emulator toggle in Emulators settings | not-portable | Controls Argosy's embedded emulator and its associated preference screens. Wingosy uses external emulator selection. |
+| 612 | `d38d6aa` | 2026-02-05 | Fix lint error and update SyncPlatformUseCaseTest | non-feature | Android input-lint suppression and maintenance of the platform-resync tests. |
+| 613 | `387d16f` | 2026-02-05 | Bump version to 0.18.1 | non-feature | Android release metadata. |
+| 614 | `44ac980` | 2026-02-06 | Show Cheats menu in casual mode even when no cheats exist | not-portable | Exposes the embedded emulator's cheat discovery and memory scanning menu. |
+| 615 | `8f74947` | 2026-02-06 | Fix menu index shifting when built-in emulator toggle is disabled | not-portable | Argosy recalculates focus indices when its embedded-emulator options disappear. |
+| 616 | `57b09d5` | 2026-02-06 | Disable cheats menu for platforms with dynamic memory allocation | not-portable | Limits the embedded emulator's cheat and memory tools by platform. |
+| 617 | `fdcf60e` | 2026-02-06 | Bump version to 0.18.2 | non-feature | Android release metadata. |
+| 618 | `a713c5c` | 2026-02-06 | Fix platform index preservation when platform order changes | already-covered | Wingosy's desktop Library stores the selected platform ID rather than its index in the ordered list. |
+| 619 | `97894de` | 2026-02-06 | Redesign Game Details with left menu + scrollable content | candidate | The existing details already provide achievement and screenshot content. Add direct, keyboard/controller-accessible section jumps as a focused improvement, using Wingosy's current layout. |
+| 620 | `5b045d4` | 2026-02-06 | Remove unused SnapState code from Game Details | non-feature | Removes obsolete navigation state following Argosy's details layout change. |
+| 621 | `8417984` | 2026-02-06 | Add adaptive sizing for game titles and cleanup | candidate | Build on the current shared subtitle presentation with width-aware title wrapping and full accessible text in both details views. |
 
 ## Implemented parity outside the chronological audit
 
@@ -1030,7 +1056,8 @@ Argosy commits must still be recorded when encountered.
 | `3de24f3`, `76e2cc7`, `c8131a1`, `d152e97`, `ae55b79`, `e610a1f`, `a9aa0b6`, `b5c9dd1`, `e976464`, `0b8a4a3`, `9faeab5`, `0a4e0ef`, `4b7e493`, `13c0fbc`, `c49bb55`, `b452aba`, `1da6ae8`, `99b3ebc`, `d8e73c7`, `e32375d`, `0dcd509` | Extend automatic path-aware RomM save sync, per-emulator path overrides, and recovery-safe sync filters | Add Windows save resolvers and override validation incrementally per emulator with live RomM negotiation proof; use server filenames as a safe restore fallback only after identity and destination validation; treat RetroArch overrides as base paths while retaining core/content subfolders; add validated Dolphin GCI/Card A/B and Wii NAND discovery, Vita3K roots, stable emulator/fork identities, and stable folder-content hashing; validate the effective path before launch, responses, free space, minimum content and reversible backups; add opt-in bad-dump/hack/extension filtering using primary content metadata instead of guessing from folder labels, and report aggregate skip reasons without private filenames. For Dolphin, include header-matched GCI saves under validated overrides that point directly to card folders. Detect local changes against the last applied save before replacement, keep a verified rollback, and separate stale metadata from pending uploads and backups during cache management. |
 | `ab7e01c` | Multi-file Dolphin GCI save bundles | After validated GCI discovery, verify RomM negotiation and interoperability with existing single-file saves. Validate every entry's title identity and destination and preserve backups before applying a staged restore. |
 | `2a3ffcd`, `06350f2`, `d5c4c25`, `2d5c876`, `e354503`, `e6997dd`, `060f650` | Native-emulator title-ID resolution and 3DS folder-save sync | Prefer validated title IDs from filenames, local ROM headers, and current RomM metadata; avoid dependency on Argosy's private lookup service; support explicit Windows save-root overrides; scan nested save folders using session timestamps; and preserve negotiated conflict checks plus reversible backups before enabling Azahar/Citra sync. For Switch, verify trusted title identity and the correct Windows user/profile directory before extending the existing resolver. For Wii U, verify a local WUA title identity and the corresponding Cemu Windows save directory before synchronizing. |
-| `e7641f8`, `0612991`, `16371b9`, `5b1b256` | Per-platform RomM sync enablement, first-run selection, and custom ROM roots | Add reversible platform toggles (including an optional setup step for large servers), migrate existing downloads safely, exclude disabled platforms from sync and orphan cleanup, preserve current selection, and show live/cached platform counts without copying Android storage APIs. |
+| `e7641f8`, `0612991`, `16371b9`, `5b1b256`, `1b8941d` | Per-platform RomM sync enablement, first-run selection, and custom ROM roots | Add reversible platform toggles (including an optional setup step for large servers), migrate existing downloads safely, exclude disabled platforms from sync and orphan cleanup, preserve current selection, and show live/cached platform counts without copying Android storage APIs. Fetch all matching RomM IDs successfully before reconciling games for one canonical platform. |
+| `97894de`, `8417984` | Game details section navigation and responsive titles | Add reachable section jumps for long details pages, keep focus visible for controller and keyboard users, and make titles wrap within narrow panes while preserving their full text. |
 | `40e8685`, `226907d`, `755cad8`, `2489792`, `09f6b15`, `f96d18e`, `c4fc69a`, `f6397cb`, `f6d1cdc`, `d0a29e4`, `7490c48`, `63b6f79`, `87e44a2`, `7caac60`, `0ca4ee2`, `0370ef0`, `c2dd971`, `42aceb0`, `6d05ba6`, `af1e0c2`, `c4197fd` | Platform-context-aware archive discovery and multi-file installation | Recognize ZIP/7z/CHD only when platform context is unambiguous; ignore dot-prefixed metadata and validate completeness, selected-content size, readability, and traversal-safe destinations before extraction; extract with progress/recovery and collision-free paths; preserve and lazily rediscover folder-ROM identity and ownership for reversible cleanup without guessing from arbitrary files; model base games, updates, and DLC by remote file identity and route them to explicit category folders without destructive renaming; clear only filesystem-proven stale paths; refresh accurate disk-validated per-content installed, missing, and repair state in both shells; and migrate flat-disc records only after preserving aggregated user metadata and validating local paths. Use header metadata for 7z progress and stream payloads in one extraction pass. |
 | `03261a4`, `b03791b`, `16a398c`, `4a9bda3`, `90384ea`, `007c667`, `2fb2cc8`, `7799087`, `b8b2206`, `9555190` | Consolidated multi-disc downloads, M3U generation, and disc picker | Model sibling discs without losing RomM identity, download/repair the full set into one game folder, discover nested disc files, regenerate root-disc-only M3U playlists after retry, and provide pointer plus immersive-controller fallback selection without deleting recoverable local data. Confirm all referenced local CUE tracks and M3U discs before marking the set complete. |
 | `362f688`, `450c761`, `751e9f5` | Controller detection with explicit layout and icon-swap settings | Use Windows gamepad identity where available, fall back predictably, provide Auto/Xbox/Nintendo display overrides plus separate A/B and X/Y swaps, and update control glyphs consistently across desktop and Immersive views. Keep launcher prompts aligned with the mapped actions and isolate input capture until the cancel button is released. |
@@ -1132,6 +1159,7 @@ chronological work can proceed safely.
 | 2026-11-28 | `3cf5c53..e354503` (3 commits) | Emphasize subtitles in desktop and Immersive game details | Same commit as this entry | 94 frontend tests, including heading and title punctuation regressions, typecheck, lint (0 errors, 8 existing warnings), production build (chunk-size warning), and Git diff checks passed locally. This was a frontend change. | Verified Argosy baseline `98284e0` / 3,937 and advanced to commit 570. Added one Dolphin GCI bundle candidate, bringing the backlog to 136. Opt-in RomM sync for personal ratings, difficulty, and completion remains open. |
 | 2026-11-29 | `d329998..9555190` (13 commits) | Prefer the recorded RomM filename and require an unambiguous title fallback when rediscovering local ROMs | `c55789e` | 94 frontend tests, typecheck, lint (0 errors, 8 existing warnings), production build (chunk-size warning), 246 Rust unit tests and 8 integration tests, strict Clippy, changed-function formatting, and Git diff checks passed locally. Smart App Control remains enforced and can block unsigned build scripts, though the local checks completed today. Windows CI `46287408393` passed the frontend and Rust gates, including coverage upload. | Verified Argosy baseline `98284e0` / 3,937 and advanced to commit 583. Added Switch title identity, Wii U title identity, and single-pass 7z extraction candidates, bringing the backlog to 139. Opt-in RomM sync for personal ratings, difficulty, and completion remains open. |
 | 2026-11-30 | `f238c76..28431fa` (18 commits) | Clarify skip and replacement choices in the shared post-play save conflict dialog | Same commit as this entry | 3 targeted and 95 full frontend tests, typecheck, lint (0 errors, 8 existing warnings), production build (chunk-size warning), and Git diff checks passed locally. The dialog tests used mocked callbacks. | Verified Argosy baseline `98284e0` / 3,937 and advanced to commit 601. Added three candidate dispositions for local-save change detection, controller mapping, and save-cache management, bringing the backlog to 142. Opt-in RomM sync for personal ratings, difficulty, and completion remains open. |
+| 2026-12-01 | `68c2121..8417984` (20 commits) | Discover compressed `.zcci` Nintendo 3DS games for direct Azahar launch | `b7e0631` | 95 frontend tests, typecheck, lint (0 errors, 8 existing warnings), production build (chunk-size warning), and Git diff checks passed locally. Smart App Control blocked loading a Rust build-time DLL (error 4551). Windows CI `46698367847` passed the frontend and Rust gates, including the scanner and launch-argument regressions, and coverage upload. | Refreshed Argosy baseline to `f95d7cb` / 3,997 and advanced to commit 621. Added three candidates for grouped platform resync, game details navigation, and responsive titles, bringing the backlog to 145. Opt-in RomM sync for personal ratings, difficulty, and completion remains open. |
 
 ## Completion rule
 
