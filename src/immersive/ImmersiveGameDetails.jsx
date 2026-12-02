@@ -44,6 +44,7 @@ import { invoke, convertFileSrc } from "@tauri-apps/api/core";
 import { useAppTheme } from "../ThemeContext";
 import GameScreenshotsSection from "../components/game/GameScreenshotsSection";
 import GameTitleText from "../components/game/GameTitleText";
+import { gameDetailHeadingSx, gameDetailPlatformChipSx } from "../components/game/gameDetailTextStyles";
 import GameAchievementsSection from "../components/game/GameAchievementsSection";
 import CollectionPickerDialog from "../components/game/CollectionPickerDialog";
 import PersonalGameFieldsDialog from "../components/game/PersonalGameFieldsDialog";
@@ -248,11 +249,12 @@ export default function ImmersiveGameDetails({
           }}
         >
           <Stack direction="row" spacing={2} alignItems="center" sx={{ mb: 2, flexWrap: "wrap" }} justifyContent="space-between">
-            <Stack direction="row" spacing={2} alignItems="center" sx={{ flexWrap: "wrap" }}>
+            <Stack direction="row" spacing={2} useFlexGap alignItems="center" sx={{ flexWrap: "wrap", minWidth: 0, maxWidth: "100%" }}>
               {platformLabel ? (
                 <Chip
                   label={platformLabel}
                   sx={{
+                    ...gameDetailPlatformChipSx,
                     fontWeight: 900,
                     bgcolor: "rgba(255,255,255,0.08)",
                     color: "#fff",
@@ -406,7 +408,7 @@ export default function ImmersiveGameDetails({
             </Menu>
           </Stack>
 
-          <Typography variant="h3" sx={{ fontWeight: 800, letterSpacing: "-0.5px", mb: 1, color: "text.primary" }}>
+          <Typography variant="h3" sx={{ ...gameDetailHeadingSx, fontWeight: 800, letterSpacing: "-0.5px", mb: 1, color: "text.primary" }}>
             <GameTitleText title={game.name} />
           </Typography>
           {communityRating && (

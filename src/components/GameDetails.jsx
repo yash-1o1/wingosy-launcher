@@ -49,6 +49,7 @@ import FolderSpecialIcon from "@mui/icons-material/FolderSpecial";
 import StarOutlineIcon from "@mui/icons-material/StarOutline";
 import GameScreenshotsSection from "./game/GameScreenshotsSection";
 import GameTitleText from "./game/GameTitleText";
+import { gameDetailHeadingSx, gameDetailPlatformChipSx } from "./game/gameDetailTextStyles";
 import GameAchievementsSection from "./game/GameAchievementsSection";
 import CollectionPickerDialog from "./game/CollectionPickerDialog";
 import PersonalGameFieldsDialog from "./game/PersonalGameFieldsDialog";
@@ -467,7 +468,9 @@ export default function GameDetails({
         <Box
           sx={{
             width: "100%",
-            height: 280,
+            minHeight: 280,
+            display: "flex",
+            alignItems: "flex-end",
             borderRadius: 3,
             overflow: "hidden",
             mb: 3,
@@ -481,6 +484,8 @@ export default function GameDetails({
             alt={game.name}
             onError={() => setImgError(true)}
             sx={{
+              position: "absolute",
+              inset: 0,
               width: "100%",
               height: "100%",
               objectFit: "cover",
@@ -489,15 +494,13 @@ export default function GameDetails({
           />
           <Box
             sx={{
-              position: "absolute",
-              bottom: 0,
-              left: 0,
-              right: 0,
+              position: "relative",
+              width: "100%",
               p: 3,
               background: "linear-gradient(transparent, rgba(0,0,0,0.85))",
             }}
           >
-            <Typography variant="h4" sx={{ fontWeight: 700, color: "#fff" }}>
+            <Typography variant="h4" sx={{ ...gameDetailHeadingSx, fontWeight: 700, color: "#fff" }}>
               <GameTitleText title={game.name} />
             </Typography>
           </Box>
@@ -518,9 +521,9 @@ export default function GameDetails({
             alignItems: "flex-start",
           }}
         >
-          <Box sx={{ flex: 1 }}>
+          <Box sx={{ flex: 1, minWidth: 0 }}>
             {!showCover && (
-              <Typography variant="h4" gutterBottom>
+              <Typography variant="h4" gutterBottom sx={gameDetailHeadingSx}>
                 <GameTitleText title={game.name} />
               </Typography>
             )}
@@ -530,6 +533,7 @@ export default function GameDetails({
                 label={platform?.name || game.platform_id}
                 color="primary"
                 variant="outlined"
+                sx={gameDetailPlatformChipSx}
               />
               {game.source === "RomM" && (
                 <Chip label="RomM" color="secondary" size="small" />
@@ -552,7 +556,7 @@ export default function GameDetails({
             </Box>
           </Box>
 
-          <Box sx={{ display: "flex", alignItems: "center" }}>
+          <Box sx={{ display: "flex", alignItems: "center", flexShrink: 0 }}>
             <IconButton
               onClick={() => onToggleFavorite(game.id)}
               size="large"
