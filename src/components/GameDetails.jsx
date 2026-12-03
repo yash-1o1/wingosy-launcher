@@ -49,6 +49,7 @@ import FolderSpecialIcon from "@mui/icons-material/FolderSpecial";
 import StarOutlineIcon from "@mui/icons-material/StarOutline";
 import GameScreenshotsSection from "./game/GameScreenshotsSection";
 import GameTitleText from "./game/GameTitleText";
+import GameDownloadButtonLabel from "./game/GameDownloadButtonLabel";
 import { gameDetailHeadingSx, gameDetailPlatformChipSx } from "./game/gameDetailTextStyles";
 import GameAchievementsSection from "./game/GameAchievementsSection";
 import CollectionPickerDialog from "./game/CollectionPickerDialog";
@@ -110,6 +111,7 @@ export default function GameDetails({
   const { getProgress } = useRomDownloads();
   const romDl = getProgress(game.id);
   const [downloading, setDownloading] = useState(false);
+  const isDownloading = downloading || Boolean(romDl);
   const downloadInFlightRef = useRef(false);
   const [downloadStatus, setDownloadStatus] = useState(null);
   const [saves, setSaves] = useState([]);
@@ -193,7 +195,7 @@ export default function GameDetails({
   const showCover = coverSrc && !imgError;
 
   async function handleDownloadRom() {
-    if (downloadInFlightRef.current || !rommToken || !rommUrl) return;
+    if (downloadInFlightRef.current || isDownloading || !rommToken || !rommUrl) return;
     downloadInFlightRef.current = true;
     try {
       setDownloading(true);
@@ -802,9 +804,9 @@ export default function GameDetails({
                 <Button
                   variant="contained"
                   size="large"
-                  startIcon={downloading ? null : <CloudDownloadIcon />}
+                  startIcon={isDownloading ? null : <CloudDownloadIcon />}
                   onClick={handleDownloadRom}
-                  disabled={downloading || !rommToken || !rommUrl}
+                  disabled={isDownloading || !rommToken || !rommUrl}
                   sx={{
                     px: 5,
                     py: 1.5,
@@ -812,14 +814,7 @@ export default function GameDetails({
                     borderRadius: 3,
                   }}
                 >
-                  <Box component="span" sx={{ display: "flex", flexDirection: "column", lineHeight: 1.15 }}>
-                    <span>{downloading ? "Downloading..." : "Download ROM"}</span>
-                    {!downloading && downloadSize ? (
-                      <Typography component="span" variant="caption" color="inherit" sx={{ opacity: 0.75 }}>
-                        {downloadSize}
-                      </Typography>
-                    ) : null}
-                  </Box>
+                  <GameDownloadButtonLabel action="Download ROM" isDownloading={isDownloading} percent={romDl?.percent} size={downloadSize} />
                 </Button>
               </span>
             </Tooltip>
@@ -830,27 +825,20 @@ export default function GameDetails({
             <Button
               variant="outlined"
               size="small"
-              startIcon={downloading ? null : <CloudDownloadIcon />}
+              startIcon={isDownloading ? null : <CloudDownloadIcon />}
               onClick={handleDownloadRom}
-              disabled={downloading}
+              disabled={isDownloading}
               color="secondary"
               sx={{
                 borderRadius: 3,
               }}
             >
-              <Box component="span" sx={{ display: "flex", flexDirection: "column", lineHeight: 1.15 }}>
-                <span>{downloading ? "Downloading..." : "Re-download"}</span>
-                {!downloading && downloadSize ? (
-                  <Typography component="span" variant="caption" color="inherit" sx={{ opacity: 0.75 }}>
-                    {downloadSize}
-                  </Typography>
-                ) : null}
-              </Box>
+              <GameDownloadButtonLabel action="Re-download" isDownloading={isDownloading} percent={romDl?.percent} size={downloadSize} />
             </Button>
           )}
         </Box>
         
-        {downloading && (
+        {isDownloading && (
           <Box sx={{ mb: 2 }}>
             {romDl?.percent != null ? (
               <LinearProgress color="secondary" variant="determinate" value={romDl.percent} sx={{ borderRadius: 2 }} />
@@ -859,7 +847,7 @@ export default function GameDetails({
             )}
             {romDl ? (
               <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5 }}>
-                {formatDownloadLabel(romDl)}
+                {formatDownloadLabel({ ...romDl, percent: null })}
               </Typography>
             ) : null}
           </Box>

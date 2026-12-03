@@ -44,6 +44,7 @@ import { invoke, convertFileSrc } from "@tauri-apps/api/core";
 import { useAppTheme } from "../ThemeContext";
 import GameScreenshotsSection from "../components/game/GameScreenshotsSection";
 import GameTitleText from "../components/game/GameTitleText";
+import GameDownloadButtonLabel from "../components/game/GameDownloadButtonLabel";
 import { gameDetailHeadingSx, gameDetailPlatformChipSx } from "../components/game/gameDetailTextStyles";
 import GameAchievementsSection from "../components/game/GameAchievementsSection";
 import CollectionPickerDialog from "../components/game/CollectionPickerDialog";
@@ -78,6 +79,7 @@ export default function ImmersiveGameDetails({
   const { getProgress } = useRomDownloads();
   const romDl = getProgress(game.id);
   const [downloading, setDownloading] = useState(false);
+  const isDownloading = downloading || Boolean(romDl);
   const downloadInFlightRef = useRef(false);
   const [downloadStatus, setDownloadStatus] = useState(null);
   const [justDownloaded, setJustDownloaded] = useState(false);
@@ -102,7 +104,7 @@ export default function ImmersiveGameDetails({
   const screenshots = Array.isArray(game.screenshot_paths) ? game.screenshot_paths : [];
 
   async function handleDownloadRom() {
-    if (downloadInFlightRef.current || !rommToken || !rommUrl) return;
+    if (downloadInFlightRef.current || isDownloading || !rommToken || !rommUrl) return;
     downloadInFlightRef.current = true;
     try {
       setDownloading(true);
@@ -435,7 +437,7 @@ export default function ImmersiveGameDetails({
 
           <Divider sx={{ my: 3, opacity: 0.12 }} />
 
-          {downloading && (
+          {isDownloading && (
             <Box sx={{ mb: 2 }}>
               {romDl?.percent != null ? (
                 <LinearProgress color="secondary" variant="determinate" value={romDl.percent} sx={{ borderRadius: 2 }} />
@@ -444,7 +446,7 @@ export default function ImmersiveGameDetails({
               )}
               {romDl ? (
                 <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5 }}>
-                  {formatDownloadLabel(romDl)}
+                  {formatDownloadLabel({ ...romDl, percent: null })}
                 </Typography>
               ) : null}
             </Box>
@@ -479,19 +481,12 @@ export default function ImmersiveGameDetails({
                   <Button
                     variant="contained"
                     size="large"
-                    startIcon={downloading ? null : <CloudDownloadIcon />}
+                    startIcon={isDownloading ? null : <CloudDownloadIcon />}
                     onClick={handleDownloadRom}
-                    disabled={downloading || !rommToken || !rommUrl}
+                    disabled={isDownloading || !rommToken || !rommUrl}
                     sx={{ borderRadius: 2, px: 4, py: 1.6, fontSize: "1.05rem", textTransform: "none", fontWeight: 700 }}
                   >
-                    <Box component="span" sx={{ display: "flex", flexDirection: "column", lineHeight: 1.15 }}>
-                      <span>{downloading ? "Downloading..." : "Download"}</span>
-                      {!downloading && downloadSize ? (
-                        <Typography component="span" variant="caption" color="inherit" sx={{ opacity: 0.75 }}>
-                          {downloadSize}
-                        </Typography>
-                      ) : null}
-                    </Box>
+                    <GameDownloadButtonLabel action="Download" isDownloading={isDownloading} percent={romDl?.percent} size={downloadSize} />
                   </Button>
                 </span>
               </Tooltip>
@@ -501,19 +496,12 @@ export default function ImmersiveGameDetails({
               <Button
                 variant="outlined"
                 size="large"
-                startIcon={downloading ? null : <CloudDownloadIcon />}
+                startIcon={isDownloading ? null : <CloudDownloadIcon />}
                 onClick={handleDownloadRom}
-                disabled={downloading}
+                disabled={isDownloading}
                 sx={{ borderRadius: 2, px: 3, py: 1.6, textTransform: "none", fontWeight: 700 }}
               >
-                <Box component="span" sx={{ display: "flex", flexDirection: "column", lineHeight: 1.15 }}>
-                  <span>{downloading ? "Downloading..." : "Re-download"}</span>
-                  {!downloading && downloadSize ? (
-                    <Typography component="span" variant="caption" color="inherit" sx={{ opacity: 0.75 }}>
-                      {downloadSize}
-                    </Typography>
-                  ) : null}
-                </Box>
+                <GameDownloadButtonLabel action="Re-download" isDownloading={isDownloading} percent={romDl?.percent} size={downloadSize} />
               </Button>
             )}
 
