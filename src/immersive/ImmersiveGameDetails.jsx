@@ -53,6 +53,18 @@ import { formatPersonalFieldsSummary } from "../components/game/personalGameFiel
 import { formatCommunityRating } from "../components/game/communityRating";
 import { formatDownloadBytes } from "../utils/downloadProgress";
 
+const secondaryActionSx = {
+  borderRadius: 2,
+  minWidth: { xs: 48, sm: 64 },
+  minHeight: 48,
+  gap: 1,
+  py: 1.6,
+  textTransform: "none",
+  fontWeight: 700,
+};
+
+const secondaryActionLabelSx = { display: { xs: "none", sm: "inline" } };
+
 function isLocalPath(path) {
   if (!path) return false;
   return /^[a-zA-Z]:/.test(path) || path.startsWith("\\") || path.startsWith("/");
@@ -202,6 +214,7 @@ export default function ImmersiveGameDetails({
   }
 
   const communityRating = formatCommunityRating(game);
+  const favoriteAction = game.is_favorite ? "Unfavorite" : "Favorite";
 
   return (
     <Box
@@ -211,7 +224,7 @@ export default function ImmersiveGameDetails({
         overflowY: "auto",
         overflowX: "hidden",
         overscrollBehavior: "contain",
-        p: 5,
+        p: { xs: 2, sm: 5 },
         bgcolor: "background.default",
         backgroundImage: `radial-gradient(1000px 380px at 10% -5%, ${alpha(colors.primary, 0.12)} 0%, transparent 52%),
           radial-gradient(800px 320px at 92% 5%, ${alpha(colors.primaryLight, 0.07)} 0%, transparent 48%)`,
@@ -245,7 +258,7 @@ export default function ImmersiveGameDetails({
       >
         <Box
           sx={{
-            p: 4,
+            p: { xs: 2, sm: 4 },
             background: `radial-gradient(1200px 500px at 15% 0%, ${alpha(colors.primary, 0.22)} 0%, transparent 55%),
               radial-gradient(900px 450px at 85% 10%, ${alpha(colors.primaryLight, 0.14)} 0%, transparent 58%)`,
           }}
@@ -462,14 +475,14 @@ export default function ImmersiveGameDetails({
             </Alert>
           )}
 
-          <Stack direction="row" spacing={2} sx={{ flexWrap: "wrap" }}>
+          <Stack direction="row" spacing={{ xs: 1, sm: 2 }} useFlexGap sx={{ flexWrap: "wrap" }}>
             {canPlay && (
               <Button
                 variant="contained"
                 size="large"
                 startIcon={<PlayArrowIcon />}
                 onClick={() => onLaunch(game.id)}
-                sx={{ borderRadius: 2, px: 4, py: 1.6, fontSize: "1.05rem", textTransform: "none", fontWeight: 700 }}
+                sx={{ borderRadius: 2, px: { xs: 2, sm: 4 }, py: 1.6, fontSize: "1.05rem", textTransform: "none", fontWeight: 700 }}
               >
                 Play
               </Button>
@@ -484,7 +497,7 @@ export default function ImmersiveGameDetails({
                     startIcon={isDownloading ? null : <CloudDownloadIcon />}
                     onClick={handleDownloadRom}
                     disabled={isDownloading || !rommToken || !rommUrl}
-                    sx={{ borderRadius: 2, px: 4, py: 1.6, fontSize: "1.05rem", textTransform: "none", fontWeight: 700 }}
+                    sx={{ borderRadius: 2, px: { xs: 2, sm: 4 }, py: 1.6, fontSize: "1.05rem", textTransform: "none", fontWeight: 700 }}
                   >
                     <GameDownloadButtonLabel action="Download" isDownloading={isDownloading} percent={romDl?.percent} size={downloadSize} />
                   </Button>
@@ -499,7 +512,7 @@ export default function ImmersiveGameDetails({
                 startIcon={isDownloading ? null : <CloudDownloadIcon />}
                 onClick={handleDownloadRom}
                 disabled={isDownloading}
-                sx={{ borderRadius: 2, px: 3, py: 1.6, textTransform: "none", fontWeight: 700 }}
+                sx={{ borderRadius: 2, px: { xs: 2, sm: 3 }, py: 1.6, textTransform: "none", fontWeight: 700 }}
               >
                 <GameDownloadButtonLabel action="Re-download" isDownloading={isDownloading} percent={romDl?.percent} size={downloadSize} />
               </Button>
@@ -508,11 +521,13 @@ export default function ImmersiveGameDetails({
             <Button
               variant="outlined"
               size="large"
-              startIcon={game.is_favorite ? <FavoriteIcon /> : <FavoriteBorderIcon />}
+              aria-label={favoriteAction}
+              title={favoriteAction}
               onClick={() => onToggleFavorite(game.id)}
-              sx={{ borderRadius: 2, px: 4, py: 1.6, fontSize: "1.05rem", textTransform: "none", fontWeight: 700 }}
+              sx={{ ...secondaryActionSx, px: { xs: 1, sm: 4 }, fontSize: "1.05rem" }}
             >
-              {game.is_favorite ? "Unfavorite" : "Favorite"}
+              {game.is_favorite ? <FavoriteIcon fontSize="small" /> : <FavoriteBorderIcon fontSize="small" />}
+              <Box component="span" sx={secondaryActionLabelSx}>{favoriteAction}</Box>
             </Button>
 
             {hasLocalFile && (
@@ -520,11 +535,13 @@ export default function ImmersiveGameDetails({
                 variant="outlined"
                 size="large"
                 color="error"
-                startIcon={<DeleteIcon />}
+                aria-label="Delete download"
+                title="Delete download"
                 onClick={() => setDeleteDialogOpen(true)}
-                sx={{ borderRadius: 2, px: 3, py: 1.6, textTransform: "none", fontWeight: 700 }}
+                sx={{ ...secondaryActionSx, px: { xs: 1, sm: 3 } }}
               >
-                Delete
+                <DeleteIcon fontSize="small" />
+                <Box component="span" sx={secondaryActionLabelSx}>Delete</Box>
               </Button>
             )}
           </Stack>

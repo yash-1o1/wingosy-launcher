@@ -22,9 +22,9 @@ branding, release metadata, obsolete intermediate fixes, or code verbatim.
 - Argosy: `C:\Users\yash6\repos\argosy-launcher`
 - Wingosy: `C:\Users\yash6\repos\wingosy-launcher`
 - Argosy first commit: `900808dc5c938f0e42b779b4c1240a41d8bc4414` — Initial commit: Argosy Launcher
-- Argosy baseline observed: `272d4c66ef988831e5981c432301d59035146026` — verified 2026-12-03
-- Baseline history size: 4,054 commits on `origin/main`
-- Wingosy baseline observed: `170ab44` — 2026-12-03 synced `origin/main`
+- Argosy baseline observed: `029ed55cebe82bc56fb483715cc3d60a4dc0a3c2` — verified 2026-12-04
+- Baseline history size: 4,061 commits on `origin/main`
+- Wingosy baseline observed: `e767607` — 2026-12-04 synced `origin/main`
 - Audit direction: oldest → newest, first-parent-independent chronological order from `git log --reverse origin/main`
 
 ### Baseline correction (2026-09-23)
@@ -347,6 +347,12 @@ Argosy `origin/main` advanced to `272d4c6` with 4,054 commits. The stored
 cursor remained valid at commit 622 (`392e2c5`), followed by commit 623
 (`ff48829`). The run continued through commit 626.
 
+### Baseline refresh (2026-12-04)
+
+Argosy `origin/main` advanced to `029ed55` with 4,061 commits. The stored
+cursor remained valid at commit 626 (`bacae23`), followed by commit 627
+(`ebbc4bd`). The run continued through commit 631.
+
 ### Local verification constraints
 
 Recorded 2026-09-21 so future runs do not rediscover them:
@@ -404,11 +410,11 @@ code paths still relies on CI on `windows-latest`.
 
 ## Audit cursor
 
-- Last fully audited Argosy commit: `bacae238121fbe6eedd939d7e651bf842688c3c7`
-- Next Argosy commit: `ebbc4bd6decfb594f046eca025da487cdfd69f47`
-- Audited: 626 / 4,054 baseline commits
-- Portable candidates waiting: 145
-- Last tracker update: 2026-12-03
+- Last fully audited Argosy commit: `dd306ef74f66f79277574e1fb95cd3707cd76efa`
+- Next Argosy commit: `f74617fb19adc8b07661673014d8384f01a8b2f7`
+- Audited: 631 / 4,061 baseline commits
+- Portable candidates waiting: 146
+- Last tracker update: 2026-12-04
 
 The first automated parity run must begin with `900808d`. A run may inspect as
 many consecutive commits as needed to locate one or two coherent features, but
@@ -1044,6 +1050,11 @@ must record every inspected commit before advancing this cursor.
 | 624 | `44d8f1e` | 2026-02-06 | Speed up CI by building only arm64-v8a | non-feature | Android CI architecture and build configuration. |
 | 625 | `79d6383` | 2026-02-06 | Bump version to 0.18.3 | non-feature | Android release metadata. |
 | 626 | `bacae23` | 2026-02-06 | Add download size and progress to Game Details menu button | implemented | Desktop and Immersive Download and Re-download buttons use the shared transfer state to show the live percentage and stay disabled during a transfer. Both views already display the file size before starting. |
+| 627 | `ebbc4bd` | 2026-02-06 | Add compact icon-only menu mode for portrait displays | implemented | Narrow Immersive details use labeled icon buttons for Favorite and Delete. Play and download actions retain visible text, including transfer progress. |
+| 628 | `431d5b0` | 2026-02-06 | Bump version to 0.18.4 | non-feature | Android release metadata. |
+| 629 | `ee82594` | 2026-02-07 | Fix platform resync to include all related slug aliases | candidate | Extend the grouped resync candidate (`1b8941d`) to resolve canonical platform aliases on both sides before selecting remote IDs. Reconcile stale entries only after all selected aliases respond successfully. |
+| 630 | `4aab948` | 2026-02-07 | Fix libretro core downloads to use correct device architecture | not-portable | Argosy selects Android ABIs for embedded cores and clears files on ABI changes. Wingosy's managed RetroArch installation uses the Windows x64 build and matching buildbot feed. |
+| 631 | `dd306ef` | 2026-02-07 | Improve Game Details screen for portrait/vertical layouts | implemented | The narrow Immersive layout reduces gutters and action spacing so the title, metadata, and primary controls have more width. Wingosy reuses its existing gallery and dialogs. |
 
 ## Implemented parity outside the chronological audit
 
@@ -1067,7 +1078,7 @@ Argosy commits must still be recorded when encountered.
 | `3de24f3`, `76e2cc7`, `c8131a1`, `d152e97`, `ae55b79`, `e610a1f`, `a9aa0b6`, `b5c9dd1`, `e976464`, `0b8a4a3`, `9faeab5`, `0a4e0ef`, `4b7e493`, `13c0fbc`, `c49bb55`, `b452aba`, `1da6ae8`, `99b3ebc`, `d8e73c7`, `e32375d`, `0dcd509` | Extend automatic path-aware RomM save sync, per-emulator path overrides, and recovery-safe sync filters | Add Windows save resolvers and override validation incrementally per emulator with live RomM negotiation proof; use server filenames as a safe restore fallback only after identity and destination validation; treat RetroArch overrides as base paths while retaining core/content subfolders; add validated Dolphin GCI/Card A/B and Wii NAND discovery, Vita3K roots, stable emulator/fork identities, and stable folder-content hashing; validate the effective path before launch, responses, free space, minimum content and reversible backups; add opt-in bad-dump/hack/extension filtering using primary content metadata instead of guessing from folder labels, and report aggregate skip reasons without private filenames. For Dolphin, include header-matched GCI saves under validated overrides that point directly to card folders. Detect local changes against the last applied save before replacement, keep a verified rollback, and separate stale metadata from pending uploads and backups during cache management. |
 | `ab7e01c` | Multi-file Dolphin GCI save bundles | After validated GCI discovery, verify RomM negotiation and interoperability with existing single-file saves. Validate every entry's title identity and destination and preserve backups before applying a staged restore. |
 | `2a3ffcd`, `06350f2`, `d5c4c25`, `2d5c876`, `e354503`, `e6997dd`, `060f650` | Native-emulator title-ID resolution and 3DS folder-save sync | Prefer validated title IDs from filenames, local ROM headers, and current RomM metadata; avoid dependency on Argosy's private lookup service; support explicit Windows save-root overrides; scan nested save folders using session timestamps; and preserve negotiated conflict checks plus reversible backups before enabling Azahar/Citra sync. For Switch, verify trusted title identity and the correct Windows user/profile directory before extending the existing resolver. For Wii U, verify a local WUA title identity and the corresponding Cemu Windows save directory before synchronizing. |
-| `e7641f8`, `0612991`, `16371b9`, `5b1b256`, `1b8941d` | Per-platform RomM sync enablement, first-run selection, and custom ROM roots | Add reversible platform toggles (including an optional setup step for large servers), migrate existing downloads safely, exclude disabled platforms from sync and orphan cleanup, preserve current selection, and show live/cached platform counts without copying Android storage APIs. Fetch all matching RomM IDs successfully before reconciling games for one canonical platform. |
+| `e7641f8`, `0612991`, `16371b9`, `5b1b256`, `1b8941d`, `ee82594` | Per-platform RomM sync enablement, first-run selection, and custom ROM roots | Add reversible platform toggles (including an optional setup step for large servers), migrate existing downloads safely, exclude disabled platforms from sync and orphan cleanup, preserve current selection, and show live/cached platform counts without copying Android storage APIs. Resolve stored and remote aliases to one canonical platform, then fetch all matching RomM IDs successfully before reconciling games. |
 | `97894de`, `ff48829` | Game details section navigation and compact context | Add reachable section jumps for long details pages, keep keyboard and controller focus visible, and retain the game title with useful metadata when the main heading scrolls out of view. |
 | `40e8685`, `226907d`, `755cad8`, `2489792`, `09f6b15`, `f96d18e`, `c4fc69a`, `f6397cb`, `f6d1cdc`, `d0a29e4`, `7490c48`, `63b6f79`, `87e44a2`, `7caac60`, `0ca4ee2`, `0370ef0`, `c2dd971`, `42aceb0`, `6d05ba6`, `af1e0c2`, `c4197fd` | Platform-context-aware archive discovery and multi-file installation | Recognize ZIP/7z/CHD only when platform context is unambiguous; ignore dot-prefixed metadata and validate completeness, selected-content size, readability, and traversal-safe destinations before extraction; extract with progress/recovery and collision-free paths; preserve and lazily rediscover folder-ROM identity and ownership for reversible cleanup without guessing from arbitrary files; model base games, updates, and DLC by remote file identity and route them to explicit category folders without destructive renaming; clear only filesystem-proven stale paths; refresh accurate disk-validated per-content installed, missing, and repair state in both shells; and migrate flat-disc records only after preserving aggregated user metadata and validating local paths. Use header metadata for 7z progress and stream payloads in one extraction pass. |
 | `03261a4`, `b03791b`, `16a398c`, `4a9bda3`, `90384ea`, `007c667`, `2fb2cc8`, `7799087`, `b8b2206`, `9555190` | Consolidated multi-disc downloads, M3U generation, and disc picker | Model sibling discs without losing RomM identity, download/repair the full set into one game folder, discover nested disc files, regenerate root-disc-only M3U playlists after retry, and provide pointer plus immersive-controller fallback selection without deleting recoverable local data. Confirm all referenced local CUE tracks and M3U discs before marking the set complete. |
@@ -1173,6 +1184,7 @@ chronological work can proceed safely.
 | 2026-12-01 | `68c2121..8417984` (20 commits) | Discover compressed `.zcci` Nintendo 3DS games for direct Azahar launch | `b7e0631` | 95 frontend tests, typecheck, lint (0 errors, 8 existing warnings), production build (chunk-size warning), and Git diff checks passed locally. Smart App Control blocked loading a Rust build-time DLL (error 4551). Windows CI `46698367847` passed the frontend and Rust gates, including the scanner and launch-argument regressions, and coverage upload. | Refreshed Argosy baseline to `f95d7cb` / 3,997 and advanced to commit 621. Added three candidates for grouped platform resync, game details navigation, and responsive titles, bringing the backlog to 145. Opt-in RomM sync for personal ratings, difficulty, and completion remains open. |
 | 2026-12-02 | `392e2c5` (1 commit) | Wrap platform labels and game titles in both details views, with a cover header that expands to fit the title | Same commit as this entry | 5 targeted and 95 full frontend tests, typecheck, lint (0 errors, 8 existing warnings), production build (chunk-size warning), and Git diff checks passed locally. Headless Edge verified 350 px long-label layouts and 720 px short-label layouts in desktop with cover, desktop without cover, and Immersive using mocked native calls. | Verified Argosy baseline `f95d7cb` / 3,997, advanced to 622, and resolved the responsive-title candidate `8417984`. The backlog now has 144 candidates. Opt-in RomM sync for personal ratings, difficulty, and completion remains open. |
 | 2026-12-03 | `ff48829..bacae23` (4 commits) | Show active transfer percentage on desktop and Immersive Download and Re-download buttons | Same commit as this entry | 2 targeted and 97 full frontend tests, typecheck, lint (0 errors, 8 existing warnings), production build (chunk-size warning), and Git diff checks passed locally. The label tests used simulated progress. | Refreshed Argosy baseline to `272d4c6` / 4,054 and advanced to commit 626. Assigned the compact header to the details navigation backlog, bringing the candidate count to 145. Opt-in RomM sync for personal ratings, difficulty, and completion remains open. |
+| 2026-12-04 | `ebbc4bd..dd306ef` (5 commits) | Give narrow Immersive details more space with compact secondary actions and reduced padding | Same commit as this entry | 7 targeted and 97 full frontend tests, typecheck, lint (0 errors, 8 existing warnings), production build (chunk-size warning), and Git diff checks passed locally. Headless Edge checked narrow and wide labels, button sizes, focus, and the delete confirmation with mocked native calls. | Refreshed Argosy baseline to `029ed55` / 4,061 and advanced to commit 631. Added canonical aliases to the grouped resync candidate, bringing the backlog to 146. Opt-in RomM sync for personal ratings, difficulty, and completion remains open. |
 
 ## Completion rule
 
