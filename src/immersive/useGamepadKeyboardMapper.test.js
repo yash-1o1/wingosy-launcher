@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useGamepadKeyboardMapper } from "./useGamepadKeyboardMapper";
 
 describe("useGamepadKeyboardMapper", () => {
-  const pad = { index: 0, id: "Test controller", axes: [0, 0], buttons: [] };
+  const pad = { index: 0, id: "Test controller", mapping: "standard", axes: [0, 0], buttons: [] };
   let getGamepads;
   let nextFrame;
   let now;
@@ -66,5 +66,31 @@ describe("useGamepadKeyboardMapper", () => {
     pad.buttons[13] = { pressed: true };
     poll(-0.45, 0);
     expect(recordKey.mock.calls.map(([event]) => event.key)).toEqual(["ArrowLeft", "ArrowDown"]);
+  });
+
+  it("routes one jump per trigger press while the library has focus", () => {
+    const library = document.createElement("div");
+    library.dataset.testid = "immersive-library";
+    library.tabIndex = 0;
+    const jump = vi.fn();
+    library.addEventListener("keydown", jump);
+    document.body.append(library);
+    try {
+      pad.buttons[6] = { pressed: true };
+      poll(0, 0);
+      expect(jump).not.toHaveBeenCalled();
+
+      pad.buttons[6].pressed = false;
+      poll(0, 0);
+      library.focus();
+      pad.buttons[6].pressed = true;
+      poll(0, 0);
+      poll(0, 0);
+      pad.buttons[7] = { pressed: true };
+      poll(0, 0);
+      expect(jump.mock.calls.map(([event]) => event.key)).toEqual(["[", "]"]);
+    } finally {
+      library.remove();
+    }
   });
 });

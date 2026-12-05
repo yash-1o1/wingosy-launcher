@@ -29,6 +29,10 @@ function focusTile(tile) {
   tile?.querySelector?.("button")?.focus?.({ preventScroll: true });
 }
 
+function titleInitial(title) {
+  return title?.trimStart().normalize("NFD").toUpperCase().match(/^\p{L}/u)?.[0] ?? "#";
+}
+
 export default function ImmersiveLibrary({
   loading,
   error,
@@ -61,6 +65,19 @@ export default function ImmersiveLibrary({
     if (section === "recent") return recent;
     return games;
   }, [section, games, favorites, recent]);
+
+  const firstIndexByInitial = useMemo(() => {
+    const index = new Map();
+    if (section === "all") {
+      visibleGames.forEach((game, position) => {
+        const initial = titleInitial(game.name);
+        if (!index.has(initial)) index.set(initial, position);
+      });
+    }
+    return index;
+  }, [section, visibleGames]);
+  const initials = useMemo(() => [...firstIndexByInitial.keys()].sort((a, b) => a.localeCompare(b)), [firstIndexByInitial]);
+  const currentInitial = titleInitial(visibleGames[selectedIndex]?.name);
 
   useEffect(() => {
     if (selectedIndex >= visibleGames.length) {
@@ -95,7 +112,16 @@ export default function ImmersiveLibrary({
     focusTile(tileAt(gridRef.current, 0));
   }
 
+  function selectTile(index) {
+    onSelectedIndexChange(index);
+    const tile = tileAt(gridRef.current, index);
+    focusTile(tile);
+    scrollFocusedTileIntoView(scrollRef.current, tile);
+  }
+
   function handleKeyDown(e) {
+    if (e.target instanceof HTMLSelectElement) return;
+
     if (e.key === "F11") {
       // Let parent handler deal with it.
       return;
@@ -135,6 +161,15 @@ export default function ImmersiveLibrary({
     if (loading) return;
     if (!visibleGames.length) return;
 
+    if ((e.key === "[" || e.key === "]") && initials.length > 1) {
+      e.preventDefault();
+      const direction = e.key === "[" ? -1 : 1;
+      const current = Math.max(0, initials.indexOf(currentInitial));
+      const target = initials[(current + direction + initials.length) % initials.length];
+      selectTile(firstIndexByInitial.get(target));
+      return;
+    }
+
     const cols = DEFAULT_COLUMNS;
     let next = selectedIndex;
 
@@ -161,10 +196,7 @@ export default function ImmersiveLibrary({
 
     if (next !== selectedIndex) {
       e.preventDefault();
-      onSelectedIndexChange(next);
-      const tile = tileAt(gridRef.current, next);
-      focusTile(tile);
-      scrollFocusedTileIntoView(scrollRef.current, tile);
+      selectTile(next);
     }
   }
 
@@ -174,8 +206,8 @@ export default function ImmersiveLibrary({
       tabIndex={0}
       ref={rootRef}
       onKeyDown={handleKeyDown}
-      onPointerDown={() => {
-        rootRef.current?.focus?.();
+      onPointerDown={(e) => {
+        if (!(e.target instanceof HTMLSelectElement)) rootRef.current?.focus?.();
       }}
       sx={{
         flex: 1,
@@ -284,6 +316,24 @@ export default function ImmersiveLibrary({
           </Button>
         </Stack>
       </Box>
+
+      {!loading && initials.length > 1 && (
+        <Stack direction="row" spacing={2} alignItems="center" sx={{ px: 5, pb: 1 }}>
+          <Typography component="label" variant="body2" htmlFor="immersive-title-initial">
+            Jump to initial
+          </Typography>
+          <Box
+            component="select"
+            id="immersive-title-initial"
+            value={firstIndexByInitial.has(currentInitial) ? currentInitial : initials[0]}
+            onChange={(e) => selectTile(firstIndexByInitial.get(e.currentTarget.value))}
+            sx={{ font: "inherit", color: "text.primary", bgcolor: "background.paper", borderRadius: 1, px: 1, py: 0.5 }}
+          >
+            {initials.map((initial) => <option key={initial} value={initial}>{initial}</option>)}
+          </Box>
+          <Typography variant="caption" color="text.secondary">[ / ] or LT / RT</Typography>
+        </Stack>
+      )}
 
       <Box
         ref={scrollRef}

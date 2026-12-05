@@ -21,6 +21,8 @@ const KEY_TO_CODE = {
   ArrowRight: "ArrowRight",
   PageUp: "PageUp",
   PageDown: "PageDown",
+  "[": "BracketLeft",
+  "]": "BracketRight",
   s: "KeyS",
   S: "KeyS",
   f: "KeyF",
@@ -37,6 +39,11 @@ function buildKeydown(key) {
     bubbles: true,
     cancelable: true,
   });
+}
+
+function dispatchLibraryJump(key) {
+  const library = document.querySelector('[data-testid="immersive-library"]');
+  if (library?.contains(document.activeElement)) library.dispatchEvent(buildKeydown(key));
 }
 
 function dispatchKey(key) {
@@ -70,6 +77,7 @@ function dispatchKey(key) {
  * - A: Enter
  * - B: Escape
  * - LB/RB: PageUp/PageDown (section switching in library)
+ * - LT/RT: brackets (title initial jumps in library)
  * - Start: "s" (open settings in library)
  * - Y: "f" (toggle favorite for the focused library game)
  * - Back/View: "h" (toggle on-screen help/hints)
@@ -92,6 +100,8 @@ export function useGamepadKeyboardMapper({
     b: false,
     lb: false,
     rb: false,
+    lt: false,
+    rt: false,
     start: false,
     back: false,
     y: false,
@@ -156,6 +166,8 @@ export function useGamepadKeyboardMapper({
         b: pressedB,
         lb: pressedLB,
         rb: pressedRB,
+        lt: gp.mapping === "standard" && Boolean(b[6]?.pressed),
+        rt: gp.mapping === "standard" && Boolean(b[7]?.pressed),
         start: pressedStart,
         back: pressedBack,
         y: pressedY,
@@ -168,6 +180,8 @@ export function useGamepadKeyboardMapper({
       if (digital.b && !prev.b) dispatchKey("Escape");
       if (digital.lb && !prev.lb) dispatchKey("PageUp");
       if (digital.rb && !prev.rb) dispatchKey("PageDown");
+      if (digital.lt && !prev.lt) dispatchLibraryJump("[");
+      if (digital.rt && !prev.rt) dispatchLibraryJump("]");
       if (digital.start && !prev.start) dispatchKey("s");
       if (digital.y && !prev.y) dispatchKey("f");
       if (digital.back && !prev.back) dispatchKey("h");

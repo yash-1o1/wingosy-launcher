@@ -22,9 +22,9 @@ branding, release metadata, obsolete intermediate fixes, or code verbatim.
 - Argosy: `C:\Users\yash6\repos\argosy-launcher`
 - Wingosy: `C:\Users\yash6\repos\wingosy-launcher`
 - Argosy first commit: `900808dc5c938f0e42b779b4c1240a41d8bc4414` — Initial commit: Argosy Launcher
-- Argosy baseline observed: `029ed55cebe82bc56fb483715cc3d60a4dc0a3c2` — verified 2026-12-04
+- Argosy baseline observed: `029ed55cebe82bc56fb483715cc3d60a4dc0a3c2` — verified 2026-12-05
 - Baseline history size: 4,061 commits on `origin/main`
-- Wingosy baseline observed: `e767607` — 2026-12-04 synced `origin/main`
+- Wingosy baseline observed: `4d527c6` — 2026-12-05 synced `origin/main`
 - Audit direction: oldest → newest, first-parent-independent chronological order from `git log --reverse origin/main`
 
 ### Baseline correction (2026-09-23)
@@ -410,11 +410,11 @@ code paths still relies on CI on `windows-latest`.
 
 ## Audit cursor
 
-- Last fully audited Argosy commit: `dd306ef74f66f79277574e1fb95cd3707cd76efa`
-- Next Argosy commit: `f74617fb19adc8b07661673014d8384f01a8b2f7`
-- Audited: 631 / 4,061 baseline commits
-- Portable candidates waiting: 146
-- Last tracker update: 2026-12-04
+- Last fully audited Argosy commit: `8ee88249a5d5d985cab9c58efc67f5f1ebae97b0`
+- Next Argosy commit: `3b7ca60f98e5e191f742c7bc3dc1e0e101e1fc14`
+- Audited: 641 / 4,061 baseline commits
+- Portable candidates waiting: 147
+- Last tracker update: 2026-12-05
 
 The first automated parity run must begin with `900808d`. A run may inspect as
 many consecutive commits as needed to locate one or two coherent features, but
@@ -1055,6 +1055,16 @@ must record every inspected commit before advancing this cursor.
 | 629 | `ee82594` | 2026-02-07 | Fix platform resync to include all related slug aliases | candidate | Extend the grouped resync candidate (`1b8941d`) to resolve canonical platform aliases on both sides before selecting remote IDs. Reconcile stale entries only after all selected aliases respond successfully. |
 | 630 | `4aab948` | 2026-02-07 | Fix libretro core downloads to use correct device architecture | not-portable | Argosy selects Android ABIs for embedded cores and clears files on ABI changes. Wingosy's managed RetroArch installation uses the Windows x64 build and matching buildbot feed. |
 | 631 | `dd306ef` | 2026-02-07 | Improve Game Details screen for portrait/vertical layouts | implemented | The narrow Immersive layout reduces gutters and action spacing so the title, metadata, and primary controls have more width. Wingosy reuses its existing gallery and dialogs. |
+| 632 | `f74617f` | 2026-02-07 | Add armeabi-v7a support for native libretrodroid library | not-portable | Adds an Android ABI for an embedded Android library. |
+| 633 | `022a742` | 2026-02-07 | Bump version to 0.19.0 | non-feature | Android release metadata only. |
+| 634 | `6bdcc00` | 2026-02-07 | Make usage stats permission optional during first-run setup | already-covered | Wingosy setup can proceed without usage-access permission. Wingosy tracks its own launch sessions. |
+| 635 | `c711429` | 2026-02-07 | Bump version to 0.19.1 | non-feature | Android release metadata only. |
+| 636 | `660492a` | 2026-02-07 | Add folder/playlist support for background music | already-covered | Immersive ambient audio already plays files or folders, with looping and optional shuffle. |
+| 637 | `3e91205` | 2026-02-07 | Fix ambient LED turning off to disable LEDs instead of full brightness | not-portable | Corrects device LED behavior using Android hardware controls. |
+| 638 | `52b6db1` | 2026-02-07 | Add local save scanning to Sync Saves button | candidate | Consider discovering changed saves for installed games on explicit sync, with confirmation and conflict-safe negotiation that respects native RetroArch sync ownership. |
+| 639 | `693790c` | 2026-02-07 | Fix BGM volume ducking during home screen navigation | already-covered | Wingosy's ambient player stays mounted as focus moves through Immersive and does not depend on an Android audio-focus route. |
+| 640 | `8c919dc` | 2026-02-07 | Bump version to 0.19.2 | already-covered | The release also exposes shuffle for background music. Wingosy already offers shuffle for folder sources where it can change playback order. |
+| 641 | `8ee8824` | 2026-02-07 | Add alphabetical navigation to Library view | implemented | The Immersive All library jumps to the first title for an available initial with a picker, bracket keys, or standard controller triggers. Existing library ordering and bumper section navigation are preserved. |
 
 ## Implemented parity outside the chronological audit
 
@@ -1075,7 +1085,7 @@ Argosy commits must still be recorded when encountered.
 |---|---|---|
 | `0e4296d`, `5ece674` | Resumable, pausable concurrent ROM downloads | Native persistent job queue, Range-capable transfer restart, queue policy, retained completed/failed results, controller-focusable desktop/immersive controls, and explicit retry, remove, and clear-finished actions. |
 | `6ecfe99` | Non-blocking cleanup after cancelling downloads | Complete this only alongside the durable transfer-job model so cancellation, partial-file cleanup, and restart recovery share one state machine. Large local-ROM deletion was resolved by `689be34`. |
-| `3de24f3`, `76e2cc7`, `c8131a1`, `d152e97`, `ae55b79`, `e610a1f`, `a9aa0b6`, `b5c9dd1`, `e976464`, `0b8a4a3`, `9faeab5`, `0a4e0ef`, `4b7e493`, `13c0fbc`, `c49bb55`, `b452aba`, `1da6ae8`, `99b3ebc`, `d8e73c7`, `e32375d`, `0dcd509` | Extend automatic path-aware RomM save sync, per-emulator path overrides, and recovery-safe sync filters | Add Windows save resolvers and override validation incrementally per emulator with live RomM negotiation proof; use server filenames as a safe restore fallback only after identity and destination validation; treat RetroArch overrides as base paths while retaining core/content subfolders; add validated Dolphin GCI/Card A/B and Wii NAND discovery, Vita3K roots, stable emulator/fork identities, and stable folder-content hashing; validate the effective path before launch, responses, free space, minimum content and reversible backups; add opt-in bad-dump/hack/extension filtering using primary content metadata instead of guessing from folder labels, and report aggregate skip reasons without private filenames. For Dolphin, include header-matched GCI saves under validated overrides that point directly to card folders. Detect local changes against the last applied save before replacement, keep a verified rollback, and separate stale metadata from pending uploads and backups during cache management. |
+| `3de24f3`, `76e2cc7`, `c8131a1`, `d152e97`, `ae55b79`, `e610a1f`, `a9aa0b6`, `b5c9dd1`, `e976464`, `0b8a4a3`, `9faeab5`, `0a4e0ef`, `4b7e493`, `13c0fbc`, `c49bb55`, `b452aba`, `1da6ae8`, `99b3ebc`, `d8e73c7`, `e32375d`, `0dcd509`, `52b6db1` | Extend automatic path-aware RomM save sync, per-emulator path overrides, and recovery-safe sync filters | Add Windows save resolvers and override validation incrementally per emulator with live RomM negotiation proof; use server filenames as a safe restore fallback only after identity and destination validation; treat RetroArch overrides as base paths while retaining core/content subfolders; add validated Dolphin GCI/Card A/B and Wii NAND discovery, Vita3K roots, stable emulator/fork identities, and stable folder-content hashing; validate the effective path before launch, responses, free space, minimum content and reversible backups; add opt-in bad-dump/hack/extension filtering using primary content metadata instead of guessing from folder labels, and report aggregate skip reasons without private filenames. For Dolphin, include header-matched GCI saves under validated overrides that point directly to card folders. Detect local changes against the last applied save before replacement, keep a verified rollback, and separate stale metadata from pending uploads and backups during cache management. For an explicit local scan, detect changed saves for installed games, confirm transfers and negotiate with RomM before writing, and exclude RetroArch saves owned by native WebDAV. |
 | `ab7e01c` | Multi-file Dolphin GCI save bundles | After validated GCI discovery, verify RomM negotiation and interoperability with existing single-file saves. Validate every entry's title identity and destination and preserve backups before applying a staged restore. |
 | `2a3ffcd`, `06350f2`, `d5c4c25`, `2d5c876`, `e354503`, `e6997dd`, `060f650` | Native-emulator title-ID resolution and 3DS folder-save sync | Prefer validated title IDs from filenames, local ROM headers, and current RomM metadata; avoid dependency on Argosy's private lookup service; support explicit Windows save-root overrides; scan nested save folders using session timestamps; and preserve negotiated conflict checks plus reversible backups before enabling Azahar/Citra sync. For Switch, verify trusted title identity and the correct Windows user/profile directory before extending the existing resolver. For Wii U, verify a local WUA title identity and the corresponding Cemu Windows save directory before synchronizing. |
 | `e7641f8`, `0612991`, `16371b9`, `5b1b256`, `1b8941d`, `ee82594` | Per-platform RomM sync enablement, first-run selection, and custom ROM roots | Add reversible platform toggles (including an optional setup step for large servers), migrate existing downloads safely, exclude disabled platforms from sync and orphan cleanup, preserve current selection, and show live/cached platform counts without copying Android storage APIs. Resolve stored and remote aliases to one canonical platform, then fetch all matching RomM IDs successfully before reconciling games. |
@@ -1185,6 +1195,8 @@ chronological work can proceed safely.
 | 2026-12-02 | `392e2c5` (1 commit) | Wrap platform labels and game titles in both details views, with a cover header that expands to fit the title | Same commit as this entry | 5 targeted and 95 full frontend tests, typecheck, lint (0 errors, 8 existing warnings), production build (chunk-size warning), and Git diff checks passed locally. Headless Edge verified 350 px long-label layouts and 720 px short-label layouts in desktop with cover, desktop without cover, and Immersive using mocked native calls. | Verified Argosy baseline `f95d7cb` / 3,997, advanced to 622, and resolved the responsive-title candidate `8417984`. The backlog now has 144 candidates. Opt-in RomM sync for personal ratings, difficulty, and completion remains open. |
 | 2026-12-03 | `ff48829..bacae23` (4 commits) | Show active transfer percentage on desktop and Immersive Download and Re-download buttons | Same commit as this entry | 2 targeted and 97 full frontend tests, typecheck, lint (0 errors, 8 existing warnings), production build (chunk-size warning), and Git diff checks passed locally. The label tests used simulated progress. | Refreshed Argosy baseline to `272d4c6` / 4,054 and advanced to commit 626. Assigned the compact header to the details navigation backlog, bringing the candidate count to 145. Opt-in RomM sync for personal ratings, difficulty, and completion remains open. |
 | 2026-12-04 | `ebbc4bd..dd306ef` (5 commits) | Give narrow Immersive details more space with compact secondary actions and reduced padding | Same commit as this entry | 7 targeted and 97 full frontend tests, typecheck, lint (0 errors, 8 existing warnings), production build (chunk-size warning), and Git diff checks passed locally. Headless Edge checked narrow and wide labels, button sizes, focus, and the delete confirmation with mocked native calls. | Refreshed Argosy baseline to `029ed55` / 4,061 and advanced to commit 631. Added canonical aliases to the grouped resync candidate, bringing the backlog to 146. Opt-in RomM sync for personal ratings, difficulty, and completion remains open. |
+
+| 2026-12-05 | `f74617f..8ee8824` (10 commits) | Jump by title initial in the Immersive All library | Same commit as this entry | 5 targeted and 100 full frontend tests, typecheck, lint (0 errors, 8 existing warnings), production build (chunk-size warning), and Git diff checks passed locally. Controller triggers were simulated. | Confirmed Argosy baseline at `029ed55` / 4,061 and advanced to commit 641. Added one local-save scanning candidate, bringing the backlog to 147. Opt-in RomM sync for personal ratings, difficulty, and completion remains open. |
 
 ## Completion rule
 
