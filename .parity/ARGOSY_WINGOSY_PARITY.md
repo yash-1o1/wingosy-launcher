@@ -22,9 +22,9 @@ branding, release metadata, obsolete intermediate fixes, or code verbatim.
 - Argosy: `C:\Users\yash6\repos\argosy-launcher`
 - Wingosy: `C:\Users\yash6\repos\wingosy-launcher`
 - Argosy first commit: `900808dc5c938f0e42b779b4c1240a41d8bc4414` — Initial commit: Argosy Launcher
-- Argosy baseline observed: `029ed55cebe82bc56fb483715cc3d60a4dc0a3c2` — verified 2026-12-05
+- Argosy baseline observed: `029ed55cebe82bc56fb483715cc3d60a4dc0a3c2` — verified 2026-12-06
 - Baseline history size: 4,061 commits on `origin/main`
-- Wingosy baseline observed: `4d527c6` — 2026-12-05 synced `origin/main`
+- Wingosy baseline observed: `4181896` — 2026-12-06 synced `origin/main`
 - Audit direction: oldest → newest, first-parent-independent chronological order from `git log --reverse origin/main`
 
 ### Baseline correction (2026-09-23)
@@ -410,11 +410,11 @@ code paths still relies on CI on `windows-latest`.
 
 ## Audit cursor
 
-- Last fully audited Argosy commit: `8ee88249a5d5d985cab9c58efc67f5f1ebae97b0`
-- Next Argosy commit: `3b7ca60f98e5e191f742c7bc3dc1e0e101e1fc14`
-- Audited: 641 / 4,061 baseline commits
+- Last fully audited Argosy commit: `0e7d2683e46b03608cbcdee149e472d8998e5a25`
+- Next Argosy commit: `06e973b9ccdbad8a0aa429ed6b3f7df078ee46f3`
+- Audited: 643 / 4,061 baseline commits
 - Portable candidates waiting: 147
-- Last tracker update: 2026-12-05
+- Last tracker update: 2026-12-06
 
 The first automated parity run must begin with `900808d`. A run may inspect as
 many consecutive commits as needed to locate one or two coherent features, but
@@ -1065,6 +1065,8 @@ must record every inspected commit before advancing this cursor.
 | 639 | `693790c` | 2026-02-07 | Fix BGM volume ducking during home screen navigation | already-covered | Wingosy's ambient player stays mounted as focus moves through Immersive and does not depend on an Android audio-focus route. |
 | 640 | `8c919dc` | 2026-02-07 | Bump version to 0.19.2 | already-covered | The release also exposes shuffle for background music. Wingosy already offers shuffle for folder sources where it can change playback order. |
 | 641 | `8ee8824` | 2026-02-07 | Add alphabetical navigation to Library view | implemented | The Immersive All library jumps to the first title for an available initial with a picker, bracket keys, or standard controller triggers. Existing library ordering and bumper section navigation are preserved. |
+| 642 | `3b7ca60` | 2026-02-07 | Bump version to 0.19.3 | non-feature | Android release metadata only. |
+| 643 | `0e7d268` | 2026-02-07 | Add visual contrast to Library grid and refine sidebar | implemented | The Immersive grid reduces the saturation of neighboring covers during keyboard or controller navigation. The current initial is more prominent in Wingosy's existing picker. |
 
 ## Implemented parity outside the chronological audit
 
@@ -1195,8 +1197,8 @@ chronological work can proceed safely.
 | 2026-12-02 | `392e2c5` (1 commit) | Wrap platform labels and game titles in both details views, with a cover header that expands to fit the title | Same commit as this entry | 5 targeted and 95 full frontend tests, typecheck, lint (0 errors, 8 existing warnings), production build (chunk-size warning), and Git diff checks passed locally. Headless Edge verified 350 px long-label layouts and 720 px short-label layouts in desktop with cover, desktop without cover, and Immersive using mocked native calls. | Verified Argosy baseline `f95d7cb` / 3,997, advanced to 622, and resolved the responsive-title candidate `8417984`. The backlog now has 144 candidates. Opt-in RomM sync for personal ratings, difficulty, and completion remains open. |
 | 2026-12-03 | `ff48829..bacae23` (4 commits) | Show active transfer percentage on desktop and Immersive Download and Re-download buttons | Same commit as this entry | 2 targeted and 97 full frontend tests, typecheck, lint (0 errors, 8 existing warnings), production build (chunk-size warning), and Git diff checks passed locally. The label tests used simulated progress. | Refreshed Argosy baseline to `272d4c6` / 4,054 and advanced to commit 626. Assigned the compact header to the details navigation backlog, bringing the candidate count to 145. Opt-in RomM sync for personal ratings, difficulty, and completion remains open. |
 | 2026-12-04 | `ebbc4bd..dd306ef` (5 commits) | Give narrow Immersive details more space with compact secondary actions and reduced padding | Same commit as this entry | 7 targeted and 97 full frontend tests, typecheck, lint (0 errors, 8 existing warnings), production build (chunk-size warning), and Git diff checks passed locally. Headless Edge checked narrow and wide labels, button sizes, focus, and the delete confirmation with mocked native calls. | Refreshed Argosy baseline to `029ed55` / 4,061 and advanced to commit 631. Added canonical aliases to the grouped resync candidate, bringing the backlog to 146. Opt-in RomM sync for personal ratings, difficulty, and completion remains open. |
-
 | 2026-12-05 | `f74617f..8ee8824` (10 commits) | Jump by title initial in the Immersive All library | Same commit as this entry | 5 targeted and 100 full frontend tests, typecheck, lint (0 errors, 8 existing warnings), production build (chunk-size warning), and Git diff checks passed locally. Controller triggers were simulated. | Confirmed Argosy baseline at `029ed55` / 4,061 and advanced to commit 641. Added one local-save scanning candidate, bringing the backlog to 147. Opt-in RomM sync for personal ratings, difficulty, and completion remains open. |
+| 2026-12-06 | `3b7ca60..0e7d268` (2 commits) | Make the selected Immersive cover and current initial easier to spot | Same commit as this entry | 5 targeted and 100 full frontend tests, typecheck, lint (0 errors, 8 existing warnings), production build (chunk-size warning), and Git diff checks passed locally. Headless Edge checked cover saturation, picker emphasis, focus leaving the grid, and pointer reset with mocked native calls and simulated controller input. | Confirmed Argosy baseline at `029ed55` / 4,061 and advanced to commit 643. There are 147 candidates. Opt-in RomM sync for personal ratings, difficulty, and completion remains open. |
 
 ## Completion rule
 

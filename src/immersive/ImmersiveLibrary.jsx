@@ -47,6 +47,7 @@ export default function ImmersiveLibrary({
   onToggleFavorite,
 }) {
   const [section, setSection] = useState("all"); // all | favorites | recent
+  const [keyboardNavigation, setKeyboardNavigation] = useState(false);
   const gridRef = useRef(null);
   const rootRef = useRef(null);
   const scrollRef = useRef(null);
@@ -106,6 +107,7 @@ export default function ImmersiveLibrary({
   function cycleSection(delta) {
     const idx = SECTIONS.indexOf(section);
     const next = SECTIONS[(idx + delta + SECTIONS.length) % SECTIONS.length] || "all";
+    setKeyboardNavigation(true);
     setSection(next);
     onSelectedIndexChange(0);
     rootRef.current?.focus?.();
@@ -120,6 +122,7 @@ export default function ImmersiveLibrary({
   }
 
   function handleKeyDown(e) {
+    if (e.key === "Tab") setKeyboardNavigation(true);
     if (e.target instanceof HTMLSelectElement) return;
 
     if (e.key === "F11") {
@@ -163,6 +166,7 @@ export default function ImmersiveLibrary({
 
     if ((e.key === "[" || e.key === "]") && initials.length > 1) {
       e.preventDefault();
+      setKeyboardNavigation(true);
       const direction = e.key === "[" ? -1 : 1;
       const current = Math.max(0, initials.indexOf(currentInitial));
       const target = initials[(current + direction + initials.length) % initials.length];
@@ -194,6 +198,7 @@ export default function ImmersiveLibrary({
         return;
     }
 
+    setKeyboardNavigation(true);
     if (next !== selectedIndex) {
       e.preventDefault();
       selectTile(next);
@@ -207,6 +212,7 @@ export default function ImmersiveLibrary({
       ref={rootRef}
       onKeyDown={handleKeyDown}
       onPointerDown={(e) => {
+        setKeyboardNavigation(false);
         if (!(e.target instanceof HTMLSelectElement)) rootRef.current?.focus?.();
       }}
       sx={{
@@ -327,7 +333,17 @@ export default function ImmersiveLibrary({
             id="immersive-title-initial"
             value={firstIndexByInitial.has(currentInitial) ? currentInitial : initials[0]}
             onChange={(e) => selectTile(firstIndexByInitial.get(e.currentTarget.value))}
-            sx={{ font: "inherit", color: "text.primary", bgcolor: "background.paper", borderRadius: 1, px: 1, py: 0.5 }}
+            sx={{
+              fontFamily: "inherit",
+              fontSize: "1.125rem",
+              fontWeight: 700,
+              color: "text.primary",
+              bgcolor: "background.paper",
+              borderRadius: 1,
+              px: 1,
+              py: 0.5,
+              "& option": { fontSize: "1rem", fontWeight: 400 },
+            }}
           >
             {initials.map((initial) => <option key={initial} value={initial}>{initial}</option>)}
           </Box>
@@ -382,6 +398,9 @@ export default function ImmersiveLibrary({
               display: "grid",
               gridTemplateColumns: `repeat(${DEFAULT_COLUMNS}, minmax(0, 1fr))`,
               gap: 3,
+              ...(keyboardNavigation && {
+                '&:focus-within [data-immersive-cover="unselected"]': { filter: "saturate(0.4)" },
+              }),
             }}
           >
             {visibleGames.map((g, idx) => (

@@ -128,6 +128,7 @@ export default function ImmersiveGameTile({
           {showCover ? (
             <Box
               component="img"
+              data-immersive-cover={focused ? "selected" : "unselected"}
               src={coverSrc}
               alt={game.name}
               onError={() => setImgError(true)}
@@ -137,7 +138,7 @@ export default function ImmersiveGameTile({
                 height: "100%",
                 objectFit: "cover",
                 filter: focused ? "brightness(1.06)" : "brightness(1)",
-                transition: "filter 0.18s ease",
+                "@media (prefers-reduced-motion: no-preference)": { transition: "filter 0.18s ease" },
               }}
             />
           ) : (
