@@ -58,4 +58,18 @@ describe("Immersive library initial jumps", () => {
     fireEvent.keyDown(screen.getByTestId("immersive-library"), { key: "PageDown" });
     expect(screen.queryByRole("combobox", { name: "Jump to initial" })).not.toBeInTheDocument();
   });
+
+  it("returns from another section to the first game in All on Home", () => {
+    render(<LibraryFixture />);
+    const library = screen.getByTestId("immersive-library");
+    const initial = () => screen.getByRole("combobox", { name: "Jump to initial" });
+    fireEvent.change(initial(), { target: { value: "A" } });
+    expect(fireEvent.keyDown(library, { key: "Home" })).toBe(true);
+    expect(initial()).toHaveValue("A");
+
+    fireEvent.keyDown(library, { key: "PageDown" });
+    expect(screen.getByText("No games found.")).toBeInTheDocument();
+    expect(fireEvent.keyDown(library, { key: "Home" })).toBe(false);
+    expect(initial()).toHaveValue("#");
+  });
 });

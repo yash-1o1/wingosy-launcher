@@ -16,6 +16,7 @@ import CloudSyncIcon from "@mui/icons-material/CloudSync";
 import Badge from "@mui/material/Badge";
 import { scrollFocusedTileIntoView } from "./scrollFocusedTile";
 import { prioritizeInstalledGames, selectRecentPlayableGames } from "../utils/gameFilters";
+import { isImmersiveHomeShortcut } from "../utils/keyboardShortcuts";
 
 const DEFAULT_COLUMNS = 6;
 
@@ -158,6 +159,14 @@ export default function ImmersiveLibrary({
     if (e.key === "PageDown") {
       e.preventDefault();
       cycleSection(1);
+      return;
+    }
+
+    if (section !== "all" && isImmersiveHomeShortcut(e)) {
+      e.preventDefault();
+      setKeyboardNavigation(true);
+      setSection("all");
+      onSelectedIndexChange(0);
       return;
     }
 

@@ -35,19 +35,19 @@ export default function ImmersiveHintBar({ view, visible = true }) {
       ? [
           { label: "D-pad / Stick", detail: "Navigate" },
           { label: "A / Enter", detail: "Play" },
-          { label: "B / Esc", detail: "Back" },
+          { label: "B / Esc / Home", detail: "Back to library" },
           { label: "View / H", detail: "Hide help" },
         ]
       : view === "settings"
         ? [
             { label: "D-pad / Stick", detail: "Navigate" },
             { label: "A / Enter", detail: "Select" },
-            { label: "B / Esc", detail: "Back" },
+            { label: "B / Esc / Home", detail: "Back to library" },
             { label: "View / H", detail: "Hide help" },
           ]
-        : view === "downloads"
+        : view === "downloads" || view === "sync"
           ? [
-              { label: "B / Esc", detail: "Back to library" },
+              { label: "B / Esc / Home", detail: "Back to library" },
               { label: "View / H", detail: "Hide help" },
             ]
         : [

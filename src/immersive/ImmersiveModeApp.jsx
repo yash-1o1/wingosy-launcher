@@ -11,6 +11,7 @@ import SaveSyncConflictDialog from "../components/SaveSyncConflictDialog";
 import { invoke } from "@tauri-apps/api/core";
 import { useFullscreen } from "./useFullscreen";
 import { useGamepadKeyboardMapper } from "./useGamepadKeyboardMapper";
+import { isImmersiveHomeShortcut } from "../utils/keyboardShortcuts";
 
 export default function ImmersiveModeApp({
   onExit,
@@ -163,6 +164,12 @@ export default function ImmersiveModeApp({
     }
   }, [saveSyncConflict, saveSyncOverwritePending]);
 
+  const returnToLibrary = useCallback(() => {
+    setView("library");
+    if (view === "details") setSelectedGame(null);
+    if (view === "settings") loadData();
+  }, [view, loadData]);
+
   useEffect(() => {
     function shouldDeferImmersiveHotkey(e) {
       const t = e.target;
@@ -192,26 +199,22 @@ export default function ImmersiveModeApp({
         handleLaunchGame(selectedGame.id);
         return;
       }
+      if (view !== "library" && isImmersiveHomeShortcut(e) && !shouldDeferImmersiveHotkey(e)) {
+        e.preventDefault();
+        returnToLibrary();
+        return;
+      }
       if (e.key === "Escape") {
         if (e.repeat) return;
         if (shouldDeferImmersiveHotkey(e)) return;
         e.preventDefault();
-        if (view === "details") {
-          setView("library");
-          setSelectedGame(null);
-        } else if (view === "settings") {
-          setView("library");
-          loadData();
-        } else if (view === "downloads" || view === "sync") {
-          setView("library");
-        } else {
-          handleExit();
-        }
+        if (view === "library") handleExit();
+        else returnToLibrary();
       }
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [toggleFullscreen, view, selectedGame, loadData, handleLaunchGame, handleExit]);
+  }, [toggleFullscreen, view, selectedGame, returnToLibrary, handleLaunchGame, handleExit]);
 
   async function handleToggleFavorite(gameId) {
     try {
@@ -242,7 +245,7 @@ export default function ImmersiveModeApp({
           bgcolor: "background.default",
         }}
       >
-        <RomDownloadsView immersive onBack={() => setView("library")} />
+        <RomDownloadsView immersive onBack={returnToLibrary} />
       </Box>
     );
   } else if (view === "sync") {
@@ -262,7 +265,7 @@ export default function ImmersiveModeApp({
           immersive
           rommUrl={rommUrl}
           rommToken={rommToken}
-          onBack={() => setView("library")}
+          onBack={returnToLibrary}
           onLibraryChange={loadData}
         />
       </Box>
@@ -281,10 +284,7 @@ export default function ImmersiveModeApp({
         }}
       >
         <Settings
-          onBack={() => {
-            setView("library");
-            loadData();
-          }}
+          onBack={returnToLibrary}
           rommToken={rommToken}
           rommUrl={rommUrl}
           onRommConnect={onRommConnect}
@@ -308,10 +308,7 @@ export default function ImmersiveModeApp({
       <ImmersiveGameDetails
         game={selectedGame}
         platformLabel={platformLabel}
-        onBack={() => {
-          setView("library");
-          setSelectedGame(null);
-        }}
+        onBack={returnToLibrary}
         onLaunch={handleLaunchGame}
         onToggleFavorite={handleToggleFavorite}
         onGameUpdate={async (gameId) => {
