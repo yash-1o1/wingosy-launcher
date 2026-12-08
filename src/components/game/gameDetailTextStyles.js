@@ -1,4 +1,5 @@
 export const gameDetailHeadingSx = {
+  fontSize: "clamp(1.5rem, 1rem + 3cqi, 2.125rem)",
   overflowWrap: "anywhere",
   textWrap: "balance",
 };

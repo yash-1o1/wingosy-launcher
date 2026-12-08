@@ -498,6 +498,7 @@ export default function GameDetails({
             sx={{
               position: "relative",
               width: "100%",
+              containerType: "inline-size",
               p: 3,
               background: "linear-gradient(transparent, rgba(0,0,0,0.85))",
             }}
@@ -523,7 +524,7 @@ export default function GameDetails({
             alignItems: "flex-start",
           }}
         >
-          <Box sx={{ flex: 1, minWidth: 0 }}>
+          <Box sx={{ flex: 1, minWidth: 0, containerType: "inline-size" }}>
             {!showCover && (
               <Typography variant="h4" gutterBottom sx={gameDetailHeadingSx}>
                 <GameTitleText title={game.name} />

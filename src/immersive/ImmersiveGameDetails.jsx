@@ -258,6 +258,7 @@ export default function ImmersiveGameDetails({
       >
         <Box
           sx={{
+            containerType: "inline-size",
             p: { xs: 2, sm: 4 },
             background: `radial-gradient(1200px 500px at 15% 0%, ${alpha(colors.primary, 0.22)} 0%, transparent 55%),
               radial-gradient(900px 450px at 85% 10%, ${alpha(colors.primaryLight, 0.14)} 0%, transparent 58%)`,
