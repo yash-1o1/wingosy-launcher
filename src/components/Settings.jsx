@@ -82,6 +82,7 @@ import {
   platformBadgeSx,
 } from "../utils/coverAppearance";
 import { normalizeUiScale } from "../utils/uiScale";
+import { DEFAULT_LIBRARY_GRID_COLUMNS, normalizeLibraryGridColumns } from "../utils/libraryDensity";
 import {
   semanticSurfaceColor,
   subtleSurfaceColor,
@@ -211,7 +212,7 @@ export default function Settings({
   const [raPassword, setRaPassword] = useState("");
   const [raLoginBusy, setRaLoginBusy] = useState(false);
   const [raLoginMessage, setRaLoginMessage] = useState(null);
-  const [libraryGridColumns, setLibraryGridColumns] = useState(5);
+  const [libraryGridColumns, setLibraryGridColumns] = useState(DEFAULT_LIBRARY_GRID_COLUMNS);
   
   // Theme/Appearance settings from context
   const {
@@ -454,8 +455,7 @@ export default function Settings({
       setImmersiveModeEnabled(Boolean(cfg.display?.big_picture));
       setFullscreenEnabled(Boolean(cfg.display?.fullscreen));
       setRetroachievementsEnabled(Boolean(cfg.display?.retroachievements_enabled));
-      const gridColumns = Number(cfg.display?.grid_columns);
-      setLibraryGridColumns(Number.isInteger(gridColumns) && gridColumns >= 4 && gridColumns <= 6 ? gridColumns : 5);
+      setLibraryGridColumns(normalizeLibraryGridColumns(cfg.display?.grid_columns));
       setCheckOnStartup(cfg.updater?.check_on_startup !== false);
       const auto = Boolean(cfg.updater?.auto_update_enabled);
       setAutoUpdateEnabled(auto);
@@ -1612,7 +1612,7 @@ export default function Settings({
           <ToggleButton value={4} sx={{ px: 2 }}>Spacious</ToggleButton>
         </ToggleButtonGroup>
         <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 1 }}>
-          Controls the number of game cards shown across the desktop library. Changes apply when you return to the library.
+          Changes how many game cards fit in a row in desktop and Immersive mode. Applies when you return to the library.
         </Typography>
 
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1, mt: 3 }}>

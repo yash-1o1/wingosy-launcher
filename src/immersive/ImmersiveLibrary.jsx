@@ -17,8 +17,7 @@ import Badge from "@mui/material/Badge";
 import { scrollFocusedTileIntoView } from "./scrollFocusedTile";
 import { prioritizeInstalledGames, selectRecentPlayableGames } from "../utils/gameFilters";
 import { isImmersiveHomeShortcut } from "../utils/keyboardShortcuts";
-
-const DEFAULT_COLUMNS = 6;
+import { DEFAULT_LIBRARY_GRID_COLUMNS } from "../utils/libraryDensity";
 
 const SECTIONS = ["all", "favorites", "recent"];
 
@@ -38,6 +37,7 @@ export default function ImmersiveLibrary({
   loading,
   error,
   games,
+  gridColumns = DEFAULT_LIBRARY_GRID_COLUMNS,
   selectedIndex,
   onSelectedIndexChange,
   onSelectGame,
@@ -183,7 +183,6 @@ export default function ImmersiveLibrary({
       return;
     }
 
-    const cols = DEFAULT_COLUMNS;
     let next = selectedIndex;
 
     switch (e.key) {
@@ -194,10 +193,10 @@ export default function ImmersiveLibrary({
         next = Math.min(visibleGames.length - 1, selectedIndex + 1);
         break;
       case "ArrowUp":
-        next = Math.max(0, selectedIndex - cols);
+        next = Math.max(0, selectedIndex - gridColumns);
         break;
       case "ArrowDown":
-        next = Math.min(visibleGames.length - 1, selectedIndex + cols);
+        next = Math.min(visibleGames.length - 1, selectedIndex + gridColumns);
         break;
       case "Enter":
         e.preventDefault();
@@ -405,7 +404,7 @@ export default function ImmersiveLibrary({
             ref={gridRef}
             sx={{
               display: "grid",
-              gridTemplateColumns: `repeat(${DEFAULT_COLUMNS}, minmax(0, 1fr))`,
+              gridTemplateColumns: `repeat(${gridColumns}, minmax(0, 1fr))`,
               gap: 3,
               ...(keyboardNavigation && {
                 '&:focus-within [data-immersive-cover="unselected"]': { filter: "saturate(0.4)" },

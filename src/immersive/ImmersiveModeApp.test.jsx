@@ -24,9 +24,10 @@ vi.mock("../components/Settings", () => ({
 }));
 
 vi.mock("./ImmersiveLibrary", () => ({
-  default: ({ loading, games, onSelectGame, onOpenSettings, onOpenDownloads, onOpenSync }) => loading ? null : (
+  default: ({ loading, games, gridColumns, onSelectGame, onOpenSettings, onOpenDownloads, onOpenSync }) => loading ? null : (
     <div>
       <h1>Library</h1>
+      <output aria-label="Grid columns">{gridColumns}</output>
       <button type="button" onClick={() => onSelectGame(games[0])}>Details</button>
       <button type="button" onClick={onOpenSettings}>Settings</button>
       <button type="button" onClick={onOpenDownloads}>Downloads</button>
@@ -35,12 +36,35 @@ vi.mock("./ImmersiveLibrary", () => ({
   ),
 }));
 
+let savedGridColumns;
+
 beforeEach(() => {
+  savedGridColumns = undefined;
   vi.mocked(invoke).mockReset().mockImplementation(async (command) => {
-    if (command === "get_config") return { display: { big_picture: true } };
+    if (command === "get_config") return { display: { big_picture: true, grid_columns: savedGridColumns } };
     if (command === "get_all_games") return [{ id: 1, platform_id: "snes" }];
     if (command === "get_platforms_with_games") return [];
     throw new Error(`Unexpected command ${command}`);
+  });
+});
+
+describe("Immersive library density", () => {
+  it("loads the saved columns and reloads them after leaving Settings", async () => {
+    savedGridColumns = 4;
+    renderImmersive();
+    const columns = () => screen.findByRole("status", { name: "Grid columns" });
+    expect(await columns()).toHaveTextContent("4");
+
+    fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+    savedGridColumns = 6;
+    fireEvent.keyDown(window, { key: "Home" });
+    expect(await columns()).toHaveTextContent("6");
+  });
+
+  it("uses Comfortable when the saved density is invalid", async () => {
+    savedGridColumns = 9;
+    renderImmersive();
+    expect(await screen.findByRole("status", { name: "Grid columns" })).toHaveTextContent("5");
   });
 });
 afterEach(cleanup);

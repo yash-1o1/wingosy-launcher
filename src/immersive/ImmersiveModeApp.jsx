@@ -12,6 +12,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { useFullscreen } from "./useFullscreen";
 import { useGamepadKeyboardMapper } from "./useGamepadKeyboardMapper";
 import { isImmersiveHomeShortcut } from "../utils/keyboardShortcuts";
+import { DEFAULT_LIBRARY_GRID_COLUMNS, normalizeLibraryGridColumns } from "../utils/libraryDensity";
 
 export default function ImmersiveModeApp({
   onExit,
@@ -26,6 +27,7 @@ export default function ImmersiveModeApp({
   const [platforms, setPlatforms] = useState([]);
   const [selectedGame, setSelectedGame] = useState(null);
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [gridColumns, setGridColumns] = useState(DEFAULT_LIBRARY_GRID_COLUMNS);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [saveSyncConflict, setSaveSyncConflict] = useState(null);
@@ -81,6 +83,7 @@ export default function ImmersiveModeApp({
       ]);
       setGames(gamesData);
       setPlatforms(platformsData);
+      setGridColumns(normalizeLibraryGridColumns(cfg.display?.grid_columns));
       setDisplayCfg({
         big_picture: Boolean(cfg.display?.big_picture),
         fullscreen: Boolean(cfg.display?.fullscreen),
@@ -331,6 +334,7 @@ export default function ImmersiveModeApp({
         loading={loading}
         error={error}
         games={games}
+        gridColumns={gridColumns}
         selectedIndex={selectedIndex}
         onSelectedIndexChange={setSelectedIndex}
         onSelectGame={handleSelectGame}

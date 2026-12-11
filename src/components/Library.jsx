@@ -22,6 +22,7 @@ import GameCard from "./GameCard";
 import { tauriDragRegionProps, tauriDragRegionSx, tauriNoDragProps, tauriNoDragSx } from "../utils/isTauri";
 import { useRomDownloads } from "../RomDownloadsContext";
 import { isLibrarySearchShortcut } from "../utils/keyboardShortcuts";
+import { DEFAULT_LIBRARY_GRID_COLUMNS, normalizeLibraryGridColumns } from "../utils/libraryDensity";
 import { invoke } from "@tauri-apps/api/core";
 
 export default function Library({
@@ -47,7 +48,7 @@ export default function Library({
 }) {
   const { getProgress } = useRomDownloads();
   const searchInputRef = useRef(null);
-  const [gridColumns, setGridColumns] = useState(5);
+  const [gridColumns, setGridColumns] = useState(DEFAULT_LIBRARY_GRID_COLUMNS);
   const hasActiveFilters = Boolean(searchQuery) || availability !== "all";
 
   useEffect(() => {
@@ -55,10 +56,7 @@ export default function Library({
 
     invoke("get_config")
       .then((cfg) => {
-        const columns = Number(cfg.display?.grid_columns);
-        if (!cancelled && Number.isInteger(columns) && columns >= 4 && columns <= 6) {
-          setGridColumns(columns);
-        }
+        if (!cancelled) setGridColumns(normalizeLibraryGridColumns(cfg.display?.grid_columns));
       })
       .catch(() => {});
 

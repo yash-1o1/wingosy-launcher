@@ -11,14 +11,16 @@ vi.mock("./ImmersiveGameTile", () => ({
   default: ({ game, onFocus }) => <button type="button" onFocus={onFocus}>{game.name}</button>,
 }));
 
-function LibraryFixture({ onSelectGame = vi.fn() }) {
+const initialGames = ["123 Racer", "Ástral", "Avian", "Буря"].map((name, id) => ({ id, name }));
+
+function LibraryFixture({ onSelectGame = vi.fn(), games = initialGames, gridColumns = undefined }) {
   const [selectedIndex, setSelectedIndex] = useState(0);
-  const games = ["123 Racer", "Ástral", "Avian", "Буря"].map((name, id) => ({ id, name }));
   return (
     <ImmersiveLibrary
       loading={false}
       error={null}
       games={games}
+      gridColumns={gridColumns}
       selectedIndex={selectedIndex}
       onSelectedIndexChange={setSelectedIndex}
       onSelectGame={onSelectGame}
@@ -71,5 +73,23 @@ describe("Immersive library initial jumps", () => {
     expect(screen.getByText("No games found.")).toBeInTheDocument();
     expect(fireEvent.keyDown(library, { key: "Home" })).toBe(false);
     expect(initial()).toHaveValue("#");
+  });
+});
+
+describe("Immersive library density", () => {
+  afterEach(cleanup);
+
+  it.each([4, 5, 6])("shows %i columns and uses them for vertical navigation", (gridColumns) => {
+    const games = Array.from({ length: 14 }, (_, id) => ({ id, name: `Game ${id}` }));
+    render(<LibraryFixture games={games} gridColumns={gridColumns} />);
+    const library = screen.getByTestId("immersive-library");
+    const firstGame = screen.getByRole("button", { name: "Game 0" });
+    const grid = firstGame.closest("[data-immersive-index]").parentElement;
+    expect(grid).toHaveStyle({ gridTemplateColumns: `repeat(${gridColumns}, minmax(0, 1fr))` });
+
+    fireEvent.keyDown(library, { key: "ArrowDown" });
+    expect(screen.getByRole("button", { name: `Game ${gridColumns}` })).toHaveFocus();
+    fireEvent.keyDown(document.activeElement, { key: "ArrowUp" });
+    expect(firstGame).toHaveFocus();
   });
 });
