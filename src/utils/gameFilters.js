@@ -1,3 +1,9 @@
+const titleCollator = new Intl.Collator(undefined, { sensitivity: "base" });
+
+export function librarySortTitle(title) {
+  return title?.trim().replace(/^(?:the|an|a)\s+(?=\S)/i, "");
+}
+
 export function filterVisibleGames(
   games,
   platformId,
@@ -115,9 +121,8 @@ export function sortVisibleGames(
       case "release_year":
         return compareValues(left.release_year, right.release_year, descending);
       default:
-        return compareValues(left.name, right.name, descending, (first, second) => first.localeCompare(second, undefined, {
-          sensitivity: "base",
-        }));
+        return compareValues(librarySortTitle(left.name), librarySortTitle(right.name), descending, titleCollator.compare)
+          || compareValues(left.name, right.name, descending, titleCollator.compare);
     }
   });
 
@@ -153,6 +158,7 @@ function compareValues(left, right, descending, compare = defaultCompare) {
   return descending ? -result : result;
 }
 
+/** @returns {number} */
 function defaultCompare(left, right) {
   return left < right ? -1 : left > right ? 1 : 0;
 }

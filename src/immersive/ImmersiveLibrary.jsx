@@ -15,7 +15,7 @@ import CloudDownloadIcon from "@mui/icons-material/CloudDownload";
 import CloudSyncIcon from "@mui/icons-material/CloudSync";
 import Badge from "@mui/material/Badge";
 import { scrollFocusedTileIntoView } from "./scrollFocusedTile";
-import { prioritizeInstalledGames, selectRecentPlayableGames } from "../utils/gameFilters";
+import { librarySortTitle, prioritizeInstalledGames, selectRecentPlayableGames, sortVisibleGames } from "../utils/gameFilters";
 import { isImmersiveHomeShortcut } from "../utils/keyboardShortcuts";
 import { DEFAULT_LIBRARY_GRID_COLUMNS } from "../utils/libraryDensity";
 
@@ -30,7 +30,7 @@ function focusTile(tile) {
 }
 
 function titleInitial(title) {
-  return title?.trimStart().normalize("NFD").toUpperCase().match(/^\p{L}/u)?.[0] ?? "#";
+  return librarySortTitle(title)?.normalize("NFD").toUpperCase().match(/^\p{L}/u)?.[0] ?? "#";
 }
 
 export default function ImmersiveLibrary({
@@ -61,12 +61,13 @@ export default function ImmersiveLibrary({
   );
 
   const recent = useMemo(() => selectRecentPlayableGames(games), [games]);
+  const alphabeticalGames = useMemo(() => sortVisibleGames(games), [games]);
 
   const visibleGames = useMemo(() => {
     if (section === "favorites") return favorites;
     if (section === "recent") return recent;
-    return games;
-  }, [section, games, favorites, recent]);
+    return alphabeticalGames;
+  }, [section, alphabeticalGames, favorites, recent]);
 
   const firstIndexByInitial = useMemo(() => {
     const index = new Map();

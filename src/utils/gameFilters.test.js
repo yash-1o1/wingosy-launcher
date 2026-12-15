@@ -70,6 +70,17 @@ describe("sortVisibleGames", () => {
     expect(sortVisibleGames(sortableGames, "play_count").map((game) => game.id)).toEqual([2, 3, 1]);
   });
 
+  it("sorts past leading articles while preserving the original titles", () => {
+    const titles = ["The Legend of Zelda", "A Short Hike", "An Odyssey", "The", "Theatre", "Adventure"];
+    const gamesWithArticles = titles.map((name) => ({ name }));
+    expect(sortVisibleGames(gamesWithArticles).map(({ name }) => name)).toEqual([
+      "Adventure", "The Legend of Zelda", "An Odyssey", "A Short Hike", "The", "Theatre",
+    ]);
+    expect(sortVisibleGames(gamesWithArticles, "name", true).map(({ name }) => name)).toEqual([
+      "Theatre", "The", "A Short Hike", "An Odyssey", "The Legend of Zelda", "Adventure",
+    ]);
+  });
+
   it("reverses the selected sort without moving missing values to the front", () => {
     expect(sortVisibleGames(sortableGames, "name", true).map((game) => game.name)).toEqual([
       "Zelda",

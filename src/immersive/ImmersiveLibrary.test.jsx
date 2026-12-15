@@ -61,6 +61,22 @@ describe("Immersive library initial jumps", () => {
     expect(screen.queryByRole("combobox", { name: "Jump to initial" })).not.toBeInTheDocument();
   });
 
+  it("orders displayed titles and jumps to initials using the same article-free title", () => {
+    const games = ["A Short Hike", "An Odyssey", "The Legend of Zelda", "Metroid"].map((name, id) => ({ id, name }));
+    render(<LibraryFixture games={games} />);
+    const library = screen.getByTestId("immersive-library");
+    const picker = screen.getByRole("combobox", { name: "Jump to initial" });
+    expect(screen.getAllByRole("option").map(({ textContent }) => textContent)).toEqual(["L", "M", "O", "S"]);
+    expect(screen.getByRole("button", { name: "The Legend of Zelda" }).closest("[data-immersive-index]"))
+      .toHaveAttribute("data-immersive-index", "0");
+
+    fireEvent.change(picker, { target: { value: "O" } });
+    expect(screen.getByRole("button", { name: "An Odyssey" })).toHaveFocus();
+    fireEvent.keyDown(library, { key: "]" });
+    expect(screen.getByRole("button", { name: "A Short Hike" })).toHaveFocus();
+    expect(picker).toHaveValue("S");
+  });
+
   it("returns from another section to the first game in All on Home", () => {
     render(<LibraryFixture />);
     const library = screen.getByTestId("immersive-library");
@@ -80,15 +96,15 @@ describe("Immersive library density", () => {
   afterEach(cleanup);
 
   it.each([4, 5, 6])("shows %i columns and uses them for vertical navigation", (gridColumns) => {
-    const games = Array.from({ length: 14 }, (_, id) => ({ id, name: `Game ${id}` }));
+    const games = Array.from({ length: 14 }, (_, id) => ({ id, name: `Game ${String(id).padStart(2, "0")}` }));
     render(<LibraryFixture games={games} gridColumns={gridColumns} />);
     const library = screen.getByTestId("immersive-library");
-    const firstGame = screen.getByRole("button", { name: "Game 0" });
+    const firstGame = screen.getByRole("button", { name: games[0].name });
     const grid = firstGame.closest("[data-immersive-index]").parentElement;
     expect(grid).toHaveStyle({ gridTemplateColumns: `repeat(${gridColumns}, minmax(0, 1fr))` });
 
     fireEvent.keyDown(library, { key: "ArrowDown" });
-    expect(screen.getByRole("button", { name: `Game ${gridColumns}` })).toHaveFocus();
+    expect(screen.getByRole("button", { name: games[gridColumns].name })).toHaveFocus();
     fireEvent.keyDown(document.activeElement, { key: "ArrowUp" });
     expect(firstGame).toHaveFocus();
   });
