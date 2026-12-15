@@ -68,14 +68,6 @@ function isLocalPath(path) {
   return /^[a-zA-Z]:/.test(path) || path.startsWith("\\") || path.startsWith("/");
 }
 
-function getCoverSrc(coverPath) {
-  if (!coverPath) return null;
-  if (isLocalPath(coverPath)) {
-    return convertFileSrc(coverPath);
-  }
-  return coverPath;
-}
-
 function getMediaSrc(url) {
   if (!url) return null;
   if (isLocalPath(url)) {
@@ -121,7 +113,7 @@ export default function GameDetails({
   const [switchSlot, setSwitchSlot] = useState("autosave");
   const [switchPathInfo, setSwitchPathInfo] = useState(null);
   const [switchSyncBusy, setSwitchSyncBusy] = useState(false);
-  const [imgError, setImgError] = useState(false);
+  const [failedHeroImages, setFailedHeroImages] = useState(() => ({ gameId: null, paths: new Set() }));
   const isSwitch = game.platform_id === "switch";
   
   // Track if ROM was just downloaded (for immediate UI update)
@@ -191,9 +183,6 @@ export default function GameDetails({
   const canDownload = game.romm_id && rommToken && rommUrl;
   const downloadSize = formatDownloadBytes(game.file_size_bytes);
   
-  const coverSrc = getCoverSrc(game.cover_path);
-  const showCover = coverSrc && !imgError;
-
   async function handleDownloadRom() {
     if (downloadInFlightRef.current || isDownloading || !rommToken || !rommUrl) return;
     downloadInFlightRef.current = true;
@@ -418,6 +407,11 @@ export default function GameDetails({
   const screenshots = Array.isArray(game.screenshot_paths)
     ? game.screenshot_paths
     : [];
+  const heroPath = [game.cover_path, ...screenshots].find((path) =>
+    typeof path === "string" && path.trim() &&
+    (failedHeroImages.gameId !== game.id || !failedHeroImages.paths.has(path))
+  );
+  const heroSrc = getMediaSrc(heroPath);
   const lastPlayedLabel = formatLastPlayed(game.last_played_at);
   const communityRating = formatCommunityRating(game);
 
@@ -465,8 +459,7 @@ export default function GameDetails({
       </Box>
 
       <Box sx={{ px: { xs: 2, sm: 3 }, pb: 3 }}>
-      {/* Hero Cover */}
-      {showCover && (
+      {heroSrc && (
         <Box
           sx={{
             width: "100%",
@@ -482,9 +475,13 @@ export default function GameDetails({
         >
           <Box
             component="img"
-            src={coverSrc}
+            key={heroSrc}
+            src={heroSrc}
             alt={game.name}
-            onError={() => setImgError(true)}
+            onError={() => setFailedHeroImages((previous) => ({
+              gameId: game.id,
+              paths: new Set(previous.gameId === game.id ? [...previous.paths, heroPath] : [heroPath]),
+            }))}
             sx={{
               position: "absolute",
               inset: 0,
@@ -525,7 +522,7 @@ export default function GameDetails({
           }}
         >
           <Box sx={{ flex: 1, minWidth: 0, containerType: "inline-size" }}>
-            {!showCover && (
+            {!heroSrc && (
               <Typography variant="h4" gutterBottom sx={gameDetailHeadingSx}>
                 <GameTitleText title={game.name} />
               </Typography>
