@@ -27,6 +27,7 @@ export default function ImmersiveModeApp({
   const [platforms, setPlatforms] = useState([]);
   const [selectedGame, setSelectedGame] = useState(null);
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [selectedPlatformId, setSelectedPlatformId] = useState("");
   const [gridColumns, setGridColumns] = useState(DEFAULT_LIBRARY_GRID_COLUMNS);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -334,6 +335,9 @@ export default function ImmersiveModeApp({
         loading={loading}
         error={error}
         games={games}
+        platformDisplayNameById={platformDisplayNameById}
+        selectedPlatformId={selectedPlatformId}
+        onSelectedPlatformChange={setSelectedPlatformId}
         gridColumns={gridColumns}
         selectedIndex={selectedIndex}
         onSelectedIndexChange={setSelectedIndex}

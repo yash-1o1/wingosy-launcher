@@ -20,6 +20,17 @@ import { isImmersiveHomeShortcut } from "../utils/keyboardShortcuts";
 import { DEFAULT_LIBRARY_GRID_COLUMNS } from "../utils/libraryDensity";
 
 const SECTIONS = ["all", "favorites", "recent"];
+const PICKER_STYLE = {
+  fontFamily: "inherit",
+  fontSize: "1.125rem",
+  fontWeight: 700,
+  color: "text.primary",
+  bgcolor: "background.paper",
+  borderRadius: 1,
+  px: 1,
+  py: 0.5,
+  "& option": { fontSize: "1rem", fontWeight: 400 },
+};
 
 function tileAt(grid, index) {
   return grid?.querySelector?.(`[data-immersive-index="${index}"]`) || null;
@@ -37,6 +48,9 @@ export default function ImmersiveLibrary({
   loading,
   error,
   games,
+  platformDisplayNameById,
+  selectedPlatformId = "",
+  onSelectedPlatformChange,
   gridColumns = DEFAULT_LIBRARY_GRID_COLUMNS,
   selectedIndex,
   onSelectedIndexChange,
@@ -52,6 +66,7 @@ export default function ImmersiveLibrary({
   const gridRef = useRef(null);
   const rootRef = useRef(null);
   const scrollRef = useRef(null);
+  const platformPickerRef = useRef(null);
   const { colors } = useAppTheme();
   const { getProgress, activeCount } = useRomDownloads();
 
@@ -62,12 +77,23 @@ export default function ImmersiveLibrary({
 
   const recent = useMemo(() => selectRecentPlayableGames(games), [games]);
   const alphabeticalGames = useMemo(() => sortVisibleGames(games), [games]);
+  const platformOptions = useMemo(() => {
+    const ids = new Set(games.map((game) => game.platform_id).filter(Boolean));
+    return [...ids]
+      .map((id) => ({ id, name: platformDisplayNameById?.get(id) || id }))
+      .sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+  }, [games, platformDisplayNameById]);
+  const availablePlatformId = platformOptions.some(({ id }) => id === selectedPlatformId) ? selectedPlatformId : "";
+  const activePlatformId = section === "all" ? availablePlatformId : "";
+  const showPlatformPicker = !loading && section === "all" && platformOptions.length > 0;
 
   const visibleGames = useMemo(() => {
     if (section === "favorites") return favorites;
     if (section === "recent") return recent;
-    return alphabeticalGames;
-  }, [section, alphabeticalGames, favorites, recent]);
+    return activePlatformId
+      ? alphabeticalGames.filter((game) => game.platform_id === activePlatformId)
+      : alphabeticalGames;
+  }, [section, activePlatformId, alphabeticalGames, favorites, recent]);
 
   const firstIndexByInitial = useMemo(() => {
     const index = new Map();
@@ -81,6 +107,13 @@ export default function ImmersiveLibrary({
   }, [section, visibleGames]);
   const initials = useMemo(() => [...firstIndexByInitial.keys()].sort((a, b) => a.localeCompare(b)), [firstIndexByInitial]);
   const currentInitial = titleInitial(visibleGames[selectedIndex]?.name);
+
+  useEffect(() => {
+    if (!loading && selectedPlatformId !== availablePlatformId) {
+      onSelectedPlatformChange(availablePlatformId);
+      if (section === "all") onSelectedIndexChange(0);
+    }
+  }, [loading, selectedPlatformId, availablePlatformId, section, onSelectedPlatformChange, onSelectedIndexChange]);
 
   useEffect(() => {
     if (selectedIndex >= visibleGames.length) {
@@ -99,12 +132,18 @@ export default function ImmersiveLibrary({
     if (!visibleGames.length) return;
     // Keep the focused tile visible when navigating with keyboard/controller.
     const id = window.requestAnimationFrame(() => {
+      if (document.activeElement === platformPickerRef.current) return;
       const tile = tileAt(gridRef.current, selectedIndex);
       focusTile(tile);
       scrollFocusedTileIntoView(scrollRef.current, tile);
     });
     return () => window.cancelAnimationFrame(id);
-  }, [loading, selectedIndex, visibleGames.length]);
+  }, [loading, section, activePlatformId, selectedIndex, visibleGames.length]);
+
+  function selectPlatform(id) {
+    onSelectedPlatformChange(id);
+    onSelectedIndexChange(0);
+  }
 
   function cycleSection(delta) {
     const idx = SECTIONS.indexOf(section);
@@ -163,15 +202,26 @@ export default function ImmersiveLibrary({
       return;
     }
 
-    if (section !== "all" && isImmersiveHomeShortcut(e)) {
+    if ((section !== "all" || activePlatformId) && isImmersiveHomeShortcut(e)) {
       e.preventDefault();
       setKeyboardNavigation(true);
       setSection("all");
-      onSelectedIndexChange(0);
+      selectPlatform("");
       return;
     }
 
     if (loading) return;
+
+    if (showPlatformPicker && (e.key === "," || e.key === ".")) {
+      e.preventDefault();
+      setKeyboardNavigation(true);
+      const ids = ["", ...platformOptions.map(({ id }) => id)];
+      const current = ids.indexOf(activePlatformId);
+      const direction = e.key === "," ? -1 : 1;
+      selectPlatform(ids[(current + direction + ids.length) % ids.length]);
+      return;
+    }
+
     if (!visibleGames.length) return;
 
     if ((e.key === "[" || e.key === "]") && initials.length > 1) {
@@ -332,6 +382,29 @@ export default function ImmersiveLibrary({
         </Stack>
       </Box>
 
+      {showPlatformPicker && (
+        <Stack direction="row" spacing={2} useFlexGap alignItems="center" sx={{ px: 5, pb: 1, flexWrap: "wrap" }}>
+          <Typography component="label" variant="body2" htmlFor="immersive-library-platform">
+            Platform
+          </Typography>
+          <Box
+            ref={platformPickerRef}
+            component="select"
+            id="immersive-library-platform"
+            value={activePlatformId}
+            onChange={(e) => selectPlatform(e.currentTarget.value)}
+            sx={PICKER_STYLE}
+          >
+            <option value="">All platforms</option>
+            {platformOptions.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+          </Box>
+          <Typography role="status" variant="body2" color="text.secondary">
+            {visibleGames.length} {visibleGames.length === 1 ? "game" : "games"}
+          </Typography>
+          <Typography variant="caption" color="text.secondary">, / . or L3 / R3</Typography>
+        </Stack>
+      )}
+
       {!loading && initials.length > 1 && (
         <Stack direction="row" spacing={2} alignItems="center" sx={{ px: 5, pb: 1 }}>
           <Typography component="label" variant="body2" htmlFor="immersive-title-initial">
@@ -342,17 +415,7 @@ export default function ImmersiveLibrary({
             id="immersive-title-initial"
             value={firstIndexByInitial.has(currentInitial) ? currentInitial : initials[0]}
             onChange={(e) => selectTile(firstIndexByInitial.get(e.currentTarget.value))}
-            sx={{
-              fontFamily: "inherit",
-              fontSize: "1.125rem",
-              fontWeight: 700,
-              color: "text.primary",
-              bgcolor: "background.paper",
-              borderRadius: 1,
-              px: 1,
-              py: 0.5,
-              "& option": { fontSize: "1rem", fontWeight: 400 },
-            }}
+            sx={PICKER_STYLE}
           >
             {initials.map((initial) => <option key={initial} value={initial}>{initial}</option>)}
           </Box>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import ImmersiveLibrary from "./ImmersiveLibrary";
 
@@ -13,13 +13,22 @@ vi.mock("./ImmersiveGameTile", () => ({
 
 const initialGames = ["123 Racer", "Ástral", "Avian", "Буря"].map((name, id) => ({ id, name }));
 
-function LibraryFixture({ onSelectGame = vi.fn(), games = initialGames, gridColumns = undefined }) {
+function LibraryFixture({
+  onSelectGame = vi.fn(),
+  games = initialGames,
+  gridColumns = undefined,
+  platformDisplayNameById = undefined,
+}) {
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [selectedPlatformId, setSelectedPlatformId] = useState("");
   return (
     <ImmersiveLibrary
       loading={false}
       error={null}
       games={games}
+      platformDisplayNameById={platformDisplayNameById}
+      selectedPlatformId={selectedPlatformId}
+      onSelectedPlatformChange={setSelectedPlatformId}
       gridColumns={gridColumns}
       selectedIndex={selectedIndex}
       onSelectedIndexChange={setSelectedIndex}
@@ -89,6 +98,72 @@ describe("Immersive library initial jumps", () => {
     expect(screen.getByText("No games found.")).toBeInTheDocument();
     expect(fireEvent.keyDown(library, { key: "Home" })).toBe(false);
     expect(initial()).toHaveValue("#");
+  });
+});
+
+describe("Immersive library platform filtering", () => {
+  afterEach(cleanup);
+
+  const games = [
+    { id: 1, name: "F-Zero", platform_id: "snes", is_favorite: true },
+    { id: 2, name: "Metroid", platform_id: "nes", is_favorite: true },
+    { id: 3, name: "Zelda", platform_id: "snes" },
+  ];
+  const names = new Map([["snes", "Super Nintendo"], ["nes", "Nintendo Entertainment System"]]);
+
+  it("filters the visible games, count, and title initials", () => {
+    render(<LibraryFixture games={games} platformDisplayNameById={names} />);
+    const platform = screen.getByRole("combobox", { name: "Platform" });
+    expect(within(platform).getAllByRole("option").map(({ textContent }) => textContent)).toEqual([
+      "All platforms", "Nintendo Entertainment System", "Super Nintendo",
+    ]);
+    expect(screen.getByRole("status")).toHaveTextContent("3 games");
+
+    platform.focus();
+    fireEvent.change(platform, { target: { value: "snes" } });
+    expect(platform).toHaveFocus();
+    expect(screen.getByRole("status")).toHaveTextContent("2 games");
+    expect(screen.queryByRole("button", { name: "Metroid" })).not.toBeInTheDocument();
+    const initials = screen.getByRole("combobox", { name: "Jump to initial" });
+    expect(within(initials).getAllByRole("option").map(({ textContent }) => textContent)).toEqual(["F", "Z"]);
+  });
+
+  it("cycles platforms in All and returns to the full library on Home", () => {
+    render(<LibraryFixture games={games} platformDisplayNameById={names} />);
+    const library = screen.getByTestId("immersive-library");
+    const platform = () => screen.getByRole("combobox", { name: "Platform" });
+
+    fireEvent.keyDown(library, { key: "," });
+    expect(platform()).toHaveValue("snes");
+    fireEvent.keyDown(library, { key: "." });
+    expect(platform()).toHaveValue("");
+    fireEvent.keyDown(library, { key: "." });
+    expect(platform()).toHaveValue("nes");
+    expect(screen.getByRole("status")).toHaveTextContent(/^1 game$/);
+
+    fireEvent.keyDown(library, { key: "PageDown" });
+    expect(screen.queryByRole("combobox", { name: "Platform" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "F-Zero" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Metroid" })).toBeInTheDocument();
+    expect(fireEvent.keyDown(library, { key: "." })).toBe(true);
+
+    fireEvent.keyDown(library, { key: "PageUp" });
+    expect(platform()).toHaveValue("nes");
+    fireEvent.keyDown(library, { key: "Home" });
+    expect(platform()).toHaveValue("");
+  });
+
+  it("clears the filter when the selected platform disappears", () => {
+    const { rerender } = render(<LibraryFixture games={games} platformDisplayNameById={names} />);
+    const platform = screen.getByRole("combobox", { name: "Platform" });
+    fireEvent.change(platform, { target: { value: "nes" } });
+
+    rerender(<LibraryFixture games={games.filter((game) => game.platform_id === "snes")} platformDisplayNameById={names} />);
+    expect(platform).toHaveValue("");
+    expect(screen.getByRole("status")).toHaveTextContent("2 games");
+    rerender(<LibraryFixture games={games} platformDisplayNameById={names} />);
+    expect(platform).toHaveValue("");
+    expect(screen.getByRole("status")).toHaveTextContent("3 games");
   });
 });
 

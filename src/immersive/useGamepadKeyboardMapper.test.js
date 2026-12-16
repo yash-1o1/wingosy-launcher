@@ -68,7 +68,10 @@ describe("useGamepadKeyboardMapper", () => {
     expect(recordKey.mock.calls.map(([event]) => event.key)).toEqual(["ArrowLeft", "ArrowDown"]);
   });
 
-  it("routes one jump per trigger press while the library has focus", () => {
+  it.each([
+    ["trigger", 6, 7, "[", "]"],
+    ["stick click", 10, 11, ",", "."],
+  ])("routes one jump per %s while the library has focus", (_control, left, right, previousKey, nextKey) => {
     const library = document.createElement("div");
     library.dataset.testid = "immersive-library";
     library.tabIndex = 0;
@@ -76,19 +79,19 @@ describe("useGamepadKeyboardMapper", () => {
     library.addEventListener("keydown", jump);
     document.body.append(library);
     try {
-      pad.buttons[6] = { pressed: true };
+      pad.buttons[left] = { pressed: true };
       poll(0, 0);
       expect(jump).not.toHaveBeenCalled();
 
-      pad.buttons[6].pressed = false;
+      pad.buttons[left].pressed = false;
       poll(0, 0);
       library.focus();
-      pad.buttons[6].pressed = true;
+      pad.buttons[left].pressed = true;
       poll(0, 0);
       poll(0, 0);
-      pad.buttons[7] = { pressed: true };
+      pad.buttons[right] = { pressed: true };
       poll(0, 0);
-      expect(jump.mock.calls.map(([event]) => event.key)).toEqual(["[", "]"]);
+      expect(jump.mock.calls.map(([event]) => event.key)).toEqual([previousKey, nextKey]);
     } finally {
       library.remove();
     }

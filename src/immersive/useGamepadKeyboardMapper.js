@@ -23,6 +23,8 @@ const KEY_TO_CODE = {
   PageDown: "PageDown",
   "[": "BracketLeft",
   "]": "BracketRight",
+  ",": "Comma",
+  ".": "Period",
   s: "KeyS",
   S: "KeyS",
   f: "KeyF",
@@ -78,6 +80,7 @@ function dispatchKey(key) {
  * - B: Escape
  * - LB/RB: PageUp/PageDown (section switching in library)
  * - LT/RT: brackets (title initial jumps in library)
+ * - L3/R3: comma/period (platform cycling in library)
  * - Start: "s" (open settings in library)
  * - Y: "f" (toggle favorite for the focused library game)
  * - Back/View: "h" (toggle on-screen help/hints)
@@ -102,6 +105,8 @@ export function useGamepadKeyboardMapper({
     rb: false,
     lt: false,
     rt: false,
+    l3: false,
+    r3: false,
     start: false,
     back: false,
     y: false,
@@ -168,6 +173,8 @@ export function useGamepadKeyboardMapper({
         rb: pressedRB,
         lt: gp.mapping === "standard" && Boolean(b[6]?.pressed),
         rt: gp.mapping === "standard" && Boolean(b[7]?.pressed),
+        l3: gp.mapping === "standard" && Boolean(b[10]?.pressed),
+        r3: gp.mapping === "standard" && Boolean(b[11]?.pressed),
         start: pressedStart,
         back: pressedBack,
         y: pressedY,
@@ -182,6 +189,8 @@ export function useGamepadKeyboardMapper({
       if (digital.rb && !prev.rb) dispatchKey("PageDown");
       if (digital.lt && !prev.lt) dispatchLibraryJump("[");
       if (digital.rt && !prev.rt) dispatchLibraryJump("]");
+      if (digital.l3 && !prev.l3) dispatchLibraryJump(",");
+      if (digital.r3 && !prev.r3) dispatchLibraryJump(".");
       if (digital.start && !prev.start) dispatchKey("s");
       if (digital.y && !prev.y) dispatchKey("f");
       if (digital.back && !prev.back) dispatchKey("h");
