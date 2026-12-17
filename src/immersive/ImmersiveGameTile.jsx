@@ -49,6 +49,8 @@ const PLATFORM_COLORS = {
   pc: "#00ACC1",
 };
 
+const COVER_IMAGE_SX = { width: "100%", height: "100%", objectFit: "cover" };
+
 function isLocalPath(path) {
   if (!path) return false;
   return /^[a-zA-Z]:/.test(path) || path.startsWith("\\") || path.startsWith("/");
@@ -71,6 +73,10 @@ export default function ImmersiveGameTile({
   const { colors, coverAppearance } = useAppTheme();
   const coverSrc = useMemo(() => getCoverSrc(game.cover_path), [game.cover_path]);
   const showCover = Boolean(coverSrc) && !imgError;
+  const reportedPercent = downloadProgress?.percent;
+  const percent = Number.isFinite(reportedPercent) ? Math.min(100, Math.max(0, reportedPercent)) : null;
+  const showCoverProgress = showCover && percent != null;
+  const brightness = focused ? "brightness(1.06)" : "brightness(1)";
   const platformColor = PLATFORM_COLORS[game.platform_id] || colors.primary;
   const platformSlug = platformBadgeLabel(game.platform_id);
   const showNewBadge = isRecentlyAddedUnplayed(game);
@@ -134,10 +140,8 @@ export default function ImmersiveGameTile({
               onError={() => setImgError(true)}
               draggable={false}
               sx={{
-                width: "100%",
-                height: "100%",
-                objectFit: "cover",
-                filter: focused ? "brightness(1.06)" : "brightness(1)",
+                ...COVER_IMAGE_SX,
+                filter: showCoverProgress ? `${brightness} grayscale(1)` : brightness,
                 "@media (prefers-reduced-motion: no-preference)": { transition: "filter 0.18s ease" },
               }}
             />
@@ -170,6 +174,26 @@ export default function ImmersiveGameTile({
                 {game.name}
               </Typography>
             </Box>
+          )}
+
+          {showCoverProgress && (
+            <Box
+              component="img"
+              src={coverSrc}
+              alt=""
+              draggable={false}
+              style={{ clipPath: `inset(${100 - percent}% 0 0)` }}
+              sx={{
+                ...COVER_IMAGE_SX,
+                position: "absolute",
+                inset: 0,
+                pointerEvents: "none",
+                filter: brightness,
+                "@media (prefers-reduced-motion: no-preference)": {
+                  transition: "clip-path 0.25s ease, filter 0.18s ease",
+                },
+              }}
+            />
           )}
 
           <Box
@@ -284,7 +308,31 @@ export default function ImmersiveGameTile({
             })()}
           </Box>
 
-          {downloadProgress ? (
+          {showCoverProgress ? (
+            <Box
+              role="progressbar"
+              aria-label="Download progress"
+              aria-valuenow={percent}
+              sx={{
+                position: "absolute",
+                top: "50%",
+                left: "50%",
+                transform: "translate(-50%, -50%)",
+                zIndex: 5,
+                pointerEvents: "none",
+                borderRadius: 10,
+                px: 1.5,
+                py: 0.5,
+                bgcolor: "rgba(0,0,0,0.8)",
+                color: "#fff",
+                fontWeight: 700,
+                fontVariantNumeric: "tabular-nums",
+                fontSize: "0.875rem",
+              }}
+            >
+              {Math.floor(percent)}%
+            </Box>
+          ) : downloadProgress ? (
             <Box
               sx={{
                 position: "absolute",
@@ -295,15 +343,16 @@ export default function ImmersiveGameTile({
                 pointerEvents: "none",
               }}
             >
-              {downloadProgress.percent != null ? (
+              {percent != null ? (
                 <LinearProgress
+                  aria-label="Download progress"
                   color="secondary"
                   variant="determinate"
-                  value={downloadProgress.percent}
+                  value={percent}
                   sx={{ height: 4, borderRadius: 0 }}
                 />
               ) : (
-                <LinearProgress color="secondary" sx={{ height: 4, borderRadius: 0 }} />
+                <LinearProgress aria-label="Download progress" color="secondary" sx={{ height: 4, borderRadius: 0 }} />
               )}
             </Box>
           ) : null}

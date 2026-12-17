@@ -22,9 +22,9 @@ branding, release metadata, obsolete intermediate fixes, or code verbatim.
 - Argosy: `C:\Users\yash6\repos\argosy-launcher`
 - Wingosy: `C:\Users\yash6\repos\wingosy-launcher`
 - Argosy first commit: `900808dc5c938f0e42b779b4c1240a41d8bc4414` — Initial commit: Argosy Launcher
-- Argosy baseline observed: `e8a261ecd7fa88fba299ec09277fca037c8bb27a` — verified 2026-12-16
-- Baseline history size: 4,320 commits on `origin/main`
-- Wingosy baseline observed: `e446707` — 2026-12-16 synced `origin/main`
+- Argosy baseline observed: `d17ebf9763ccee99c484f69e81e711f194dbcf1b` — verified 2026-12-17
+- Baseline history size: 4,333 commits on `origin/main`
+- Wingosy baseline observed: `e08b003` — 2026-12-17 synced `origin/main`
 - Audit direction: oldest → newest, first-parent-independent chronological order from `git log --reverse origin/main`
 
 ### Baseline correction (2026-09-23)
@@ -410,11 +410,11 @@ code paths still relies on CI on `windows-latest`.
 
 ## Audit cursor
 
-- Last fully audited Argosy commit: `7a5d9cbed82bf0468d73bf11e17b726530d4b206`
-- Next Argosy commit: `ff07c1f61a6cbf9741df832a79f3358a0be14fc8`
-- Audited: 716 / 4,320 baseline commits
+- Last fully audited Argosy commit: `ff07c1f61a6cbf9741df832a79f3358a0be14fc8`
+- Next Argosy commit: `de4a0aa663fa90ad87a678622fe01c6786799441`
+- Audited: 717 / 4,333 baseline commits
 - Portable candidates waiting: 169
-- Last tracker update: 2026-12-16
+- Last tracker update: 2026-12-17
 
 The first automated parity run must begin with `900808d`. A run may inspect as
 many consecutive commits as needed to locate one or two coherent features, but
@@ -1140,6 +1140,7 @@ must record every inspected commit before advancing this cursor.
 | 714 | `4b52f84` | 2026-02-15 | Add RomM 4.7.0 device registration API and extract RomMConnectionManager | already-covered | Wingosy registers API-token devices, stores the ID for the connected server, and uses device IDs in negotiated save sync. Its pairing flow lets RomM register the device. |
 | 715 | `7b94964` | 2026-02-16 | Add all apps drawer, screenshot hero fallback, and pinned input focus | implemented | The desktop game-details banner uses an existing screenshot when cover art is missing or broken. The plain heading stays available if all sources fail. The app drawer and pinned focus target Android companion displays. |
 | 716 | `7a5d9cb` | 2026-02-16 | Add dual-screen library platform cycling, achievement prefetch, and platform label | implemented | The Immersive All library has a platform picker, visible game count, and cycling via comma/period or the stick buttons. The achievement prefetch targets Android companion-display carousel selection. |
+| 717 | `ff07c1f` | 2026-02-16 | Add download progress water-fill effect on dual-screen lower display | implemented | Immersive covers fill with color from bottom to top and show a percentage using existing download events. The progress bar handles unknown totals and unavailable artwork. The fill transition respects reduced-motion preferences. |
 
 ## Implemented parity outside the chronological audit
 
@@ -1289,6 +1290,7 @@ chronological work can proceed safely.
 | 2026-12-15 | `2e408ec..c5cc428` (27 commits) | Use the same article-free title for alphabetical sorting and Immersive letter jumps | Same commit as this entry | 26 targeted and 113 full frontend tests, typecheck, lint (0 errors, 8 existing warnings), production build (chunk-size warning), and Git diff checks passed locally. Navigation tests used simulated input. | Refreshed the Argosy baseline to `b484eab` / 4,282 and advanced to commit 711. Added nine candidate dispositions, bringing the backlog to 168. Argos social integration and opt-in RomM sync for personal ratings, difficulty, and completion remain open. |
 | 2026-12-15 | `cd249ca..7b94964` (4 commits) | Use screenshots as a fallback in the desktop game-details banner | Same commit as this entry | 7 targeted and 115 full frontend tests, typecheck, lint (0 errors, 8 existing warnings), production build (chunk-size warning), and Git diff checks passed locally. The artwork tests simulated image failures and mocked local asset URLs. | Confirmed Argosy baseline `b484eab` / 4,282 and advanced to commit 715. Added one candidate, bringing the backlog to 169. Argos social integration and opt-in RomM sync for personal ratings, difficulty, and completion remain open. |
 | 2026-12-16 | `7a5d9cb` (1 commit) | Filter the Immersive library by platform and show the visible game count | Same commit as this entry | 21 targeted and 119 full frontend tests, typecheck, lint (0 errors, 8 existing warnings), production build (chunk-size warning), and Git diff checks passed locally. Controller tests used simulated input. | Refreshed the Argosy baseline to `e8a261e` / 4,320 and advanced to commit 716. The backlog has 169 candidates. Argos social integration and opt-in RomM sync for personal ratings, difficulty, and completion remain open. |
+| 2026-12-17 | `ff07c1f` (1 commit) | Show live download progress on Immersive game covers | Same commit as this entry | 13 targeted and 122 full frontend tests, typecheck, lint (0 errors, 8 existing warnings), production build (chunk-size warning), and Git diff checks passed locally. The cover tests simulated progress updates and image failure. | Refreshed the Argosy baseline to `d17ebf976` / 4,333 and advanced to commit 717. The backlog has 169 candidates. Argos social integration and opt-in RomM sync for personal ratings, difficulty, and completion remain open. |
 
 ## Completion rule
 
