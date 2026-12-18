@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Box from "@mui/material/Box";
 import Settings from "../components/Settings";
 import AmbientAudioPlayer from "./AmbientAudioPlayer";
+import ImmersiveClock from "./ImmersiveClock";
 import ImmersiveLibrary from "./ImmersiveLibrary";
 import ImmersiveGameDetails from "./ImmersiveGameDetails";
 import ImmersiveHintBar from "./ImmersiveHintBar";
@@ -363,6 +364,7 @@ export default function ImmersiveModeApp({
       }}
     >
       <AmbientAudioPlayer audio={audioCfg} />
+      <ImmersiveClock />
       <Box sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>{main}</Box>
       <ImmersiveHintBar view={view} visible={showHints} />
       <SaveSyncConflictDialog
