@@ -47,6 +47,8 @@ export default function SetupWizard({ onComplete, onRommConnect }) {
   const [scanResult, setScanResult] = useState(null);
   const [syncResult, setSyncResult] = useState(null);
   const [syncing, setSyncing] = useState(false);
+  const [finishing, setFinishing] = useState(false);
+  const finishPendingRef = useRef(false);
   const [error, setError] = useState(null);
 
   useGamepadKeyboardMapper({ enabled: true });
@@ -171,6 +173,10 @@ export default function SetupWizard({ onComplete, onRommConnect }) {
   }
 
   async function handleFinish() {
+    if (scanning || syncing || finishPendingRef.current) return;
+    finishPendingRef.current = true;
+    setFinishing(true);
+    setError(null);
     try {
       await invoke("complete_setup", {
         rommUrl: rommConnected ? rommUrl : null,
@@ -179,6 +185,8 @@ export default function SetupWizard({ onComplete, onRommConnect }) {
       });
       onComplete();
     } catch (err) {
+      finishPendingRef.current = false;
+      setFinishing(false);
       setError(err.message || String(err));
     }
   }
@@ -189,21 +197,23 @@ export default function SetupWizard({ onComplete, onRommConnect }) {
   }
 
   function handleBack() {
+    if (finishPendingRef.current) return;
     setActiveStep((prev) => prev - 1);
     setError(null);
   }
 
   useEffect(() => {
     ensureControllerFocus(wizardRef.current);
-  }, [activeStep, rommConnected, rommPairing, scanning, scanResult, syncing, syncResult]);
+  }, [activeStep, rommConnected, rommPairing, scanning, scanResult, syncing, syncResult, finishing]);
 
   useEffect(() => {
     function handleControllerKeyDown(event) {
       const wizard = wizardRef.current;
       if (!wizard) return;
+      const targetsWindow = event.target === event.currentTarget;
 
       if (["ArrowUp", "ArrowLeft", "ArrowDown", "ArrowRight"].includes(event.key)) {
-        if (event.target !== window && ["INPUT", "TEXTAREA", "SELECT"].includes(event.target?.tagName)) {
+        if (!targetsWindow && ["INPUT", "TEXTAREA", "SELECT"].includes(event.target?.tagName)) {
           return;
         }
         event.preventDefault();
@@ -212,14 +222,21 @@ export default function SetupWizard({ onComplete, onRommConnect }) {
         return;
       }
 
-      if (event.key === "Enter" && event.target === window) {
+      if (event.repeat && (event.key === "Enter" || event.key === " ") && (
+        targetsWindow || (event.target instanceof HTMLButtonElement && wizard.contains(event.target))
+      )) {
+        event.preventDefault();
+        return;
+      }
+
+      if (event.key === "Enter" && targetsWindow) {
         if (activateControllerFocus(wizard)) event.preventDefault();
         return;
       }
 
       if (event.key === "Escape" && activeStep >= 0) {
         event.preventDefault();
-        handleBack();
+        if (!event.repeat) handleBack();
       }
     }
 
@@ -417,6 +434,7 @@ export default function SetupWizard({ onComplete, onRommConnect }) {
                   size="large"
                   startIcon={<SearchIcon />}
                   onClick={handleScan}
+                  disabled={finishing}
                   sx={{ mb: 2 }}
                 >
                   Scan Local ROMs
@@ -430,6 +448,7 @@ export default function SetupWizard({ onComplete, onRommConnect }) {
                   size="large"
                   startIcon={<CloudSyncIcon />}
                   onClick={handleSyncRomM}
+                  disabled={finishing}
                   sx={{ mb: 2, ml: romsDir && !scanResult && !scanning ? 2 : 0 }}
                 >
                   Sync RomM Library
@@ -493,9 +512,11 @@ export default function SetupWizard({ onComplete, onRommConnect }) {
               <StepNav
                 onBack={handleBack}
                 onNext={handleFinish}
-                showSkip={!scanResult && !syncResult && !romsDir && !rommConnected}
+                showSkip={!finishing && !scanResult && !syncResult && !romsDir && !rommConnected}
                 onSkip={handleFinish}
-                nextLabel={scanResult || syncResult || !romsDir ? "Finish" : "Skip"}
+                disableAdvance={scanning || syncing || finishing}
+                disableBack={finishing}
+                nextLabel={finishing ? "Finishing…" : scanResult || syncResult || !romsDir ? "Finish" : "Skip"}
               />
             </StepPanel>
           )}
@@ -567,6 +588,8 @@ function StepNav({
   onSkip,
   showBack = true,
   showSkip = false,
+  disableAdvance = false,
+  disableBack = false,
   nextLabel = "Continue",
 }) {
   return (
@@ -584,6 +607,7 @@ function StepNav({
           <Button
             startIcon={<ArrowBackIcon />}
             onClick={onBack}
+            disabled={disableBack}
             color="inherit"
           >
             Back
@@ -595,6 +619,7 @@ function StepNav({
           <Button
             endIcon={<SkipNextIcon />}
             onClick={onSkip}
+            disabled={disableAdvance}
             color="inherit"
           >
             Skip
@@ -605,6 +630,7 @@ function StepNav({
             variant="contained"
             endIcon={<ArrowForwardIcon />}
             onClick={onNext}
+            disabled={disableAdvance}
           >
             {nextLabel}
           </Button>

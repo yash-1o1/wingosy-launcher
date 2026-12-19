@@ -22,9 +22,9 @@ branding, release metadata, obsolete intermediate fixes, or code verbatim.
 - Argosy: `C:\Users\yash6\repos\argosy-launcher`
 - Wingosy: `C:\Users\yash6\repos\wingosy-launcher`
 - Argosy first commit: `900808dc5c938f0e42b779b4c1240a41d8bc4414` — Initial commit: Argosy Launcher
-- Argosy baseline observed: `d17ebf9763ccee99c484f69e81e711f194dbcf1b` — verified 2026-12-18
-- Baseline history size: 4,333 commits on `origin/main`
-- Wingosy baseline observed: `8b97fbf` — 2026-12-18 synced `origin/main`
+- Argosy baseline observed: `cda4a1263d00664142efcab503c3447a04eeaf6c` — verified 2026-12-19
+- Baseline history size: 4,360 commits on `origin/main`
+- Wingosy baseline observed: `89c7af7` — 2026-12-19 synced `origin/main`
 - Audit direction: oldest → newest, first-parent-independent chronological order from `git log --reverse origin/main`
 
 ### Baseline correction (2026-09-23)
@@ -410,11 +410,11 @@ code paths still relies on CI on `windows-latest`.
 
 ## Audit cursor
 
-- Last fully audited Argosy commit: `565163280a575ae5aa09466cc68cb2f0b878c7d5`
-- Next Argosy commit: `55106194ecdd61458bfead26fd2ea61c8cb265de`
-- Audited: 727 / 4,333 baseline commits
-- Portable candidates waiting: 172
-- Last tracker update: 2026-12-18
+- Last fully audited Argosy commit: `80b95862d1562c7c4959dbac7492c8a9e564fcf0`
+- Next Argosy commit: `8f3fe89fc5f94987f746096ea7601ff929a08104`
+- Audited: 732 / 4,360 baseline commits
+- Portable candidates waiting: 173
+- Last tracker update: 2026-12-19
 
 The first automated parity run must begin with `900808d`. A run may inspect as
 many consecutive commits as needed to locate one or two coherent features, but
@@ -1151,6 +1151,11 @@ must record every inspected commit before advancing this cursor.
 | 725 | `e575dd3` | 2026-02-17 | Bump version to 1.0.0-beta.5 | non-feature | Android version metadata and a save-channel test-fixture update. |
 | 726 | `2e6749f` | 2026-02-17 | Remove Citron download URL after project shutdown | already-covered | Wingosy offers no managed Citron download or link to the retired release page. |
 | 727 | `5651632` | 2026-02-17 | Add clock and battery status bar to companion in-game dashboard | candidate | The Immersive shell now shows local time across its views. Battery and charging status are grouped with the Windows handheld battery candidate. |
+| 728 | `5510619` | 2026-02-17 | Fix L3/R3 opening start menu instead of quick menu/settings in dual-screen | not-portable | The fix preserves Android overlay routing when R8 obfuscates class names. Wingosy maps stick clicks to explicit key values within the same webview. |
+| 729 | `82de437` | 2026-02-17 | Fix settings focus index misalignment across multiple sections | candidate | Extend the Immersive settings focus candidate so navigation and activation operate on the same visible controls when sections expand or options change. |
+| 730 | `e564827` | 2026-02-17 | Codebase cleanup: decompose god classes, fix layer violations, improve reuse | non-feature | Argosy reorganizes its Kotlin layers, Compose lists, and device services. |
+| 731 | `f3a8cf2` | 2026-02-17 | Bump version to 1.0.0-beta.6 | non-feature | Android version metadata and a test update for the storage delegate refactor. |
+| 732 | `80b9586` | 2026-02-18 | Fix setup wizard skipping steps after async operations complete | implemented | The setup wizard suppresses held confirmation keys across steps, waits for active scanning or library sync before completing, and keeps one completion request in flight. |
 
 ## Implemented parity outside the chronological audit
 
@@ -1196,7 +1201,7 @@ Argosy commits must still be recorded when encountered.
 | `a9c5669`, `2fb2cc8`, `9f028e0`, `0bea1ba` | Per-platform BIOS/firmware management | Model Windows emulator firmware requirements, validate configured paths and versions, show clear missing/ready status, and only offer redistributable open firmware while guiding users to provide restricted files themselves. Include 3DO after verifying the supported Windows core, firmware identities, and runtime paths. |
 | `7d068c4`, `a1c4c64`, `2a0c931`, `c4d0c0b`, `cfd55c4`, `87e44a2`, `98a4171`, `949b924`, `cd249ca` | RomM-backed user collections | Verify the current Collections API, retain offline-safe local membership with durable retries, and expose controller-complete create, rename, delete, membership, pin/reorder, browse, and download-missing flows in both shells; bulk downloads must skip installed games, show progress, and prevent accidental repeat submission. Provide a filtered library route for collections and franchise metadata when available, with accurate installed and remote actions. Reuse library-style letter jumps for long alphabetized filter lists. |
 | `65361aa` | Recovery-safe library metadata reset | Add an explicitly confirmed reset that clears the local metadata database and derived image cache while proving downloaded ROMs, emulator configuration, credentials, and save data are preserved; restart or resync into a valid empty state. |
-| `b998d78`, `4dc62da`, `afb3e8d`, `9f05e76`, `cc3a7b1` | Controller-complete Immersive settings focus and scrolling | Give Immersive settings and modal lists one explicit D-pad focus/scroll contract, A activation, section-aware visibility, expansion-safe index updates, variable-height centering, and accurate hints while retaining native pointer/keyboard controls on desktop; acknowledge only handled movement, activation, or an explicit boundary instead of every raw input. |
+| `b998d78`, `4dc62da`, `afb3e8d`, `9f05e76`, `cc3a7b1`, `82de437` | Controller-complete Immersive settings focus and scrolling | Give Immersive settings and modal lists one explicit D-pad focus/scroll contract, A activation, section-aware visibility, expansion-safe index updates, variable-height centering, and accurate hints while retaining native pointer/keyboard controls on desktop. Use the same ordered set of visible controls for movement and activation. Acknowledge handled movement, activation, and explicit boundaries. |
 | `54dba02`, `f73a6a7`, `fd82e70`, `ebec187`, `02a79b9`, `d79ba4c`, `c4cb0eb`, `7d4b616`, `0bfc9fa`, `5fe91c0`, `d6b86f4` | Artwork-derived vibrant cover-frame colors | Cache a small deduplicated palette from cover art off the startup/render path with bounded concurrency and visible/focused-card priority, offer a predictable preset instead of raw algorithm controls, apply the selected readable theme-aware gradients to borders and resting glow in preview plus every desktop and Immersive card surface, and fall back safely for muted or invalid art. Offer supported color sources for resting glow, starting from the current theme accent default. Apply artwork updates only to affected cards. |
 | `f29a975`, `b5212ff`, `b8b2206`, `47a75e8`, `e852c5c`, `1c09169`, `01e655f` | Opt-in RomM trailer previews | Verify RomM video identifiers, expose an off-by-default enable switch plus bounded delay and explicit network/privacy, mute, and data controls; apply mute changes live, pause or fade ambient audio only while an audible preview owns the mix, and restore it afterward; cancel and release media immediately on blur, navigation, launch, or teardown; require fresh navigation before resuming autoplay or after wake; and keep both shells usable when embedding fails or no trailer exists. |
 | `671e2ac` | Input-gated ambient-audio resume | Pause Immersive ambient audio when the window loses visibility or focus, resume only after a fresh keyboard, pointer, or controller action, preserve the user's enabled/volume/playlist state, and cover focus/wake transitions without affecting emulator audio. |
@@ -1302,6 +1307,7 @@ chronological work can proceed safely.
 | 2026-12-16 | `7a5d9cb` (1 commit) | Filter the Immersive library by platform and show the visible game count | Same commit as this entry | 21 targeted and 119 full frontend tests, typecheck, lint (0 errors, 8 existing warnings), production build (chunk-size warning), and Git diff checks passed locally. Controller tests used simulated input. | Refreshed the Argosy baseline to `e8a261e` / 4,320 and advanced to commit 716. The backlog has 169 candidates. Argos social integration and opt-in RomM sync for personal ratings, difficulty, and completion remain open. |
 | 2026-12-17 | `ff07c1f` (1 commit) | Show live download progress on Immersive game covers | Same commit as this entry | 13 targeted and 122 full frontend tests, typecheck, lint (0 errors, 8 existing warnings), production build (chunk-size warning), and Git diff checks passed locally. The cover tests simulated progress updates and image failure. | Refreshed the Argosy baseline to `d17ebf976` / 4,333 and advanced to commit 717. The backlog has 169 candidates. Argos social integration and opt-in RomM sync for personal ratings, difficulty, and completion remain open. |
 | 2026-12-18 | `de4a0aa..5651632` inclusive (10 commits) | Show the local time in the Immersive shell | Same commit as this entry | 9 targeted and 124 full frontend tests, typecheck, lint (0 errors, 8 existing warnings), production build (chunk-size warning), and Git diff checks passed locally. Clock tests simulated minute transitions and window focus. | Confirmed Argosy baseline `d17ebf976` / 4,333 and advanced to commit 727. Three candidate dispositions extend the named-save and battery backlogs, for 172 total. Argos social integration and opt-in RomM sync for personal ratings, difficulty, and completion remain open. |
+| 2026-12-19 | `5510619..80b9586` inclusive (5 commits) | Require a fresh setup confirmation and wait for active scans or sync | Same commit as this entry | 10 targeted and 127 full frontend tests, typecheck, lint (0 errors, 8 existing warnings), production build (chunk-size warning), and Git diff checks passed locally. Tests simulated keyboard/controller input and mocked native calls. | Refreshed Argosy baseline to `cda4a1263` / 4,360 and advanced to commit 732. Added one disposition to the Immersive settings focus backlog, for 173 candidates. Argos social integration and opt-in RomM sync for personal ratings, difficulty, and completion remain open. |
 
 ## Completion rule
 
