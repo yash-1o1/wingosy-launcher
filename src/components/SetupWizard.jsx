@@ -179,8 +179,6 @@ export default function SetupWizard({ onComplete, onRommConnect }) {
     setError(null);
     try {
       await invoke("complete_setup", {
-        rommUrl: rommConnected ? rommUrl : null,
-        rommUsername: null,
         romsDirectory: romsDir || null,
       });
       onComplete();

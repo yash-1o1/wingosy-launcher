@@ -66,6 +66,7 @@ it("waits for a scan and runs only one setup completion at a time", async () => 
   expect(button("Back")).toBeDisabled();
   fireEvent.click(button("Finishing…"));
   expect(invoke).toHaveBeenCalledTimes(2);
+  expect(invoke).toHaveBeenLastCalledWith("complete_setup", { romsDirectory: "C:\\ROMs" });
   expect(onComplete).not.toHaveBeenCalled();
 
   await act(() => { complete.resolve(undefined); });
@@ -82,6 +83,7 @@ it("lets the user retry if saving setup fails", async () => {
   fireEvent.click(button("Skip"));
 
   expect(await screen.findByText("Could not save setup")).toBeInTheDocument();
+  expect(invoke).toHaveBeenLastCalledWith("complete_setup", { romsDirectory: null });
   expect(onComplete).not.toHaveBeenCalled();
   expect(button("Skip")).toBeEnabled();
   await act(() => { fireEvent.click(button("Skip")); });

@@ -194,10 +194,14 @@ pub async fn is_first_run() -> Result<bool, String> {
 }
 
 #[tauri::command]
-pub async fn complete_setup() -> Result<(), String> {
+pub async fn complete_setup(roms_directory: Option<String>) -> Result<(), String> {
     tracing::info!("[Setup] Completing initial setup");
-    let config = AppConfig::default();
-    config.save().map_err(|e| e.to_string())?;
+    if let Some(directory) = roms_directory {
+        crate::storage::change_roms_directory(directory, false)?;
+    } else {
+        let config = AppConfig::load().map_err(|e| e.to_string())?;
+        config.save().map_err(|e| e.to_string())?;
+    }
     tracing::info!("[Setup] Setup completed successfully");
     Ok(())
 }
