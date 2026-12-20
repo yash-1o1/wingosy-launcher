@@ -22,9 +22,9 @@ branding, release metadata, obsolete intermediate fixes, or code verbatim.
 - Argosy: `C:\Users\yash6\repos\argosy-launcher`
 - Wingosy: `C:\Users\yash6\repos\wingosy-launcher`
 - Argosy first commit: `900808dc5c938f0e42b779b4c1240a41d8bc4414` — Initial commit: Argosy Launcher
-- Argosy baseline observed: `cda4a1263d00664142efcab503c3447a04eeaf6c` — verified 2026-12-19
-- Baseline history size: 4,360 commits on `origin/main`
-- Wingosy baseline observed: `89c7af7` — 2026-12-19 synced `origin/main`
+- Argosy baseline observed: `45d2ffb62a66874ff1ca2c4b722c7b6777bb6fc7` — verified 2026-12-20
+- Baseline history size: 4,365 commits on `origin/main`
+- Wingosy baseline observed: `b41ae32` — 2026-12-20 synced `origin/main`
 - Audit direction: oldest → newest, first-parent-independent chronological order from `git log --reverse origin/main`
 
 ### Baseline correction (2026-09-23)
@@ -410,11 +410,11 @@ code paths still relies on CI on `windows-latest`.
 
 ## Audit cursor
 
-- Last fully audited Argosy commit: `80b95862d1562c7c4959dbac7492c8a9e564fcf0`
-- Next Argosy commit: `8f3fe89fc5f94987f746096ea7601ff929a08104`
-- Audited: 732 / 4,360 baseline commits
-- Portable candidates waiting: 173
-- Last tracker update: 2026-12-19
+- Last fully audited Argosy commit: `c1decfa68ca3ae0d623436ddc7e2a6d0be06b6c0`
+- Next Argosy commit: `efeeb51d3b18fe869ddbe1b69ec2c7cfc71d32fc`
+- Audited: 738 / 4,365 baseline commits
+- Portable candidates waiting: 175
+- Last tracker update: 2026-12-20
 
 The first automated parity run must begin with `900808d`. A run may inspect as
 many consecutive commits as needed to locate one or two coherent features, but
@@ -1156,6 +1156,12 @@ must record every inspected commit before advancing this cursor.
 | 730 | `e564827` | 2026-02-17 | Codebase cleanup: decompose god classes, fix layer violations, improve reuse | non-feature | Argosy reorganizes its Kotlin layers, Compose lists, and device services. |
 | 731 | `f3a8cf2` | 2026-02-17 | Bump version to 1.0.0-beta.6 | non-feature | Android version metadata and a test update for the storage delegate refactor. |
 | 732 | `80b9586` | 2026-02-18 | Fix setup wizard skipping steps after async operations complete | implemented | The setup wizard suppresses held confirmation keys across steps, waits for active scanning or library sync before completing, and keeps one completion request in flight. |
+| 733 | `8f3fe89` | 2026-02-18 | RomM-first achievement sync and remove emulator gating from play options | candidate | Wingosy already gives RomM priority for definitions and progress. Merging progress from a directly signed-in RetroAchievements account and falling back when RomM has no data remain candidates. The play-mode change was reverted by `0e308b4`. |
+| 734 | `388e84b` | 2026-02-18 | Fix dual-screen companion showing library during wizard and post-wizard sync | candidate | Wingosy keeps setup visible during in-session pairing and refreshes the library on completion. Persisting pairing creates the config file before setup finishes, so resuming a partially finished wizard after restart remains a candidate. |
+| 735 | `fcaab6d` | 2026-02-18 | Fix button swap not applied when forwarding input to lower screen | not-portable | The fix passes current button mappings across the Android companion-process broadcast. |
+| 736 | `dfb5a4f` | 2026-02-18 | Bump version to 1.0.0-beta.7 | non-feature | Android release metadata only. |
+| 737 | `0e308b4` | 2026-02-18 | Restore isBuiltInEmulator gating for play mode selection | not-portable | Argosy restores its embedded-emulator requirement for selecting a play mode. Wingosy delegates runtime behavior to the external emulator. |
+| 738 | `c1decfa` | 2026-02-18 | Fix wizard not persisting settings before navigating away | implemented | `d27d2c6` keeps the current configuration, saves a chosen ROM folder using the existing storage command, and exits setup after persistence succeeds. |
 
 ## Implemented parity outside the chronological audit
 
@@ -1186,6 +1192,8 @@ Argosy commits must still be recorded when encountered.
 | `362f688`, `450c761`, `751e9f5` | Controller detection with explicit layout and icon-swap settings | Use Windows gamepad identity where available, fall back predictably, provide Auto/Xbox/Nintendo display overrides plus separate A/B and X/Y swaps, and update control glyphs consistently across desktop and Immersive views. Keep launcher prompts aligned with the mapped actions and isolate input capture until the cancel button is released. |
 | `19823f6`, `5651632` | Battery and charging indicator for Windows handhelds | Use a Windows battery-status API via Tauri and show the indicator only on devices with a battery. Include it in the desktop header and alongside the Immersive clock. |
 | `3e15b0f` | Cache RetroAchievements badge art for offline game details | Reuse the cover-cache origin-safety and retry patterns for locked/unlocked badges, then serve local asset paths to both desktop and immersive achievement views. |
+| `8f3fe89` | Merge directly fetched RetroAchievements progress | Keep RomM definitions and progress authoritative. Verify supported APIs and matching user/game identity before merging verified unlocks or using a direct fallback when RomM has no data. |
+| `388e84b` | Resume interrupted first-run setup | Track explicit setup completion independently of config creation while recognizing existing configured installs. Resume an interrupted session after pairing and refresh the library after completion. |
 | `c62bb43`, `beab044`, `62142ae` | Customizable home background, image treatment, and external image cache | Add game-art/custom-image selection plus blur, saturation, and opacity controls with readable overlays and equivalent desktop/immersive settings access; cache authorized screenshots/backgrounds safely for offline details, with an on-demand full-cache validation action and visible progress. |
 | `3fdd187`, `60ca11f`, `12397d9`, `884575a`, `f40399e`, `28ecc3c`, `bcbab72`, `844fb14`, `57c0626`, `4c2cec3`, `a67d316` | Named RomM save channels and timeline restore | Prove current RomM channel contracts live, model active-slot timestamps, new-game isolation, and duplicate handling, retain reversible backups, and expose equivalent pointer and immersive-controller controls. Preserve the chosen channel through uploads and retries and recover missing active timestamps from verified cache metadata. Show launch progress only after the Windows launch lifecycle distinguishes process start from session completion. Show local and server-only channels in one list with history and restoration progress. Verify archive layout and save identifiers before caching or replacing files, keep rolling snapshots bounded, retry device acknowledgement, and allow an explicit server refresh. Verify rollback before switching to an empty channel or replacing the active save. |
 | `ea8b196`, `8fc59ff`, `01f18d5`, `47b59a4` | Persistent save-sync status and progress UX | Surface per-game local/server state, conflicts, errors, explicit sync steps, and effective save paths without blocking launch; retain warning recovery and verify conflict semantics against a live RomM server. Check queued background operations before writing and let the user resolve or defer verified conflicts. Use a verified last-uploaded hash to avoid repeat prompts for unchanged content and show channel names and comparable metadata for actionable conflicts. |
@@ -1308,6 +1316,7 @@ chronological work can proceed safely.
 | 2026-12-17 | `ff07c1f` (1 commit) | Show live download progress on Immersive game covers | Same commit as this entry | 13 targeted and 122 full frontend tests, typecheck, lint (0 errors, 8 existing warnings), production build (chunk-size warning), and Git diff checks passed locally. The cover tests simulated progress updates and image failure. | Refreshed the Argosy baseline to `d17ebf976` / 4,333 and advanced to commit 717. The backlog has 169 candidates. Argos social integration and opt-in RomM sync for personal ratings, difficulty, and completion remain open. |
 | 2026-12-18 | `de4a0aa..5651632` inclusive (10 commits) | Show the local time in the Immersive shell | Same commit as this entry | 9 targeted and 124 full frontend tests, typecheck, lint (0 errors, 8 existing warnings), production build (chunk-size warning), and Git diff checks passed locally. Clock tests simulated minute transitions and window focus. | Confirmed Argosy baseline `d17ebf976` / 4,333 and advanced to commit 727. Three candidate dispositions extend the named-save and battery backlogs, for 172 total. Argos social integration and opt-in RomM sync for personal ratings, difficulty, and completion remain open. |
 | 2026-12-19 | `5510619..80b9586` inclusive (5 commits) | Require a fresh setup confirmation and wait for active scans or sync | Same commit as this entry | 10 targeted and 127 full frontend tests, typecheck, lint (0 errors, 8 existing warnings), production build (chunk-size warning), and Git diff checks passed locally. Tests simulated keyboard/controller input and mocked native calls. | Refreshed Argosy baseline to `cda4a1263` / 4,360 and advanced to commit 732. Added one disposition to the Immersive settings focus backlog, for 173 candidates. Argos social integration and opt-in RomM sync for personal ratings, difficulty, and completion remain open. |
+| 2026-12-20 | `8f3fe89..c1decfa` inclusive (6 commits) | Preserve the ROM folder and existing configuration when setup finishes | `d27d2c6` | 6 targeted and 127 full frontend tests, typecheck, lint (0 errors, 8 existing warnings), production build (chunk-size warning), 27 focused Rust tests, and Git diff checks passed locally. Smart App Control blocked the local integration test executable (`os error 4551`). Windows CI run `50654191935` passed frontend coverage, Cargo tests, strict Clippy, Rust coverage, and artifact upload. | Refreshed Argosy baseline to `45d2ffb62` / 4,365 and advanced to commit 738. Added two candidates, bringing the backlog to 175. Argos social integration and opt-in RomM sync for personal ratings, difficulty, and completion remain open. |
 
 ## Completion rule
 
