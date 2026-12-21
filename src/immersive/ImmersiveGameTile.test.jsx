@@ -13,10 +13,10 @@ vi.mock("../ThemeContext", () => ({
 
 const game = { id: 1, name: "F-Zero", platform_id: "snes", cover_path: "https://example.com/f-zero.png" };
 
-function tile(downloadProgress) {
+function tile(downloadProgress, gameData = {}) {
   return (
     <MuiTestProvider>
-      <ImmersiveGameTile game={game} focused={false} downloadProgress={downloadProgress} onFocus={vi.fn()} onSelect={vi.fn()} />
+      <ImmersiveGameTile game={{ ...game, ...gameData }} focused={false} downloadProgress={downloadProgress} onFocus={vi.fn()} onSelect={vi.fn()} />
     </MuiTestProvider>
   );
 }
@@ -56,5 +56,29 @@ describe("Immersive cover download progress", () => {
     expect(screen.queryByRole("img", { name: game.name })).not.toBeInTheDocument();
     expect(screen.getByText(game.name)).toBeInTheDocument();
     expect(screen.getByRole("progressbar", { name: "Download progress" })).toHaveAttribute("aria-valuenow", "25");
+  });
+});
+
+describe("Immersive cover status badges", () => {
+  it.each(["local_only", "synced"])("shows favorite and installed badges for a %s game with a local file", (syncState) => {
+    render(tile(null, { sync_state: syncState, local_file_path: "C:\\ROMs\\F-Zero.sfc", is_favorite: true }));
+    expect(screen.getByRole("img", { name: "Favorite" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Installed" })).toBeInTheDocument();
+  });
+
+  it("replaces status badges with progress while a cloud game is downloading", () => {
+    const cloudGame = { sync_state: "remote_only", local_file_path: null, is_favorite: true, cover_path: null };
+    const { rerender } = render(tile(null, cloudGame));
+    expect(screen.getByRole("img", { name: "Cloud only" })).toBeInTheDocument();
+    expect(screen.queryByRole("img", { name: "Installed" })).not.toBeInTheDocument();
+
+    rerender(tile({ percent: null }, cloudGame));
+    expect(screen.getByRole("progressbar", { name: "Download progress" })).toBeInTheDocument();
+    expect(screen.queryByRole("img", { name: "Cloud only" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("img", { name: "Favorite" })).not.toBeInTheDocument();
+
+    rerender(tile(null, { ...cloudGame, sync_state: "synced", local_file_path: "C:\\ROMs\\F-Zero.sfc" }));
+    expect(screen.getByRole("img", { name: "Installed" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Favorite" })).toBeInTheDocument();
   });
 });

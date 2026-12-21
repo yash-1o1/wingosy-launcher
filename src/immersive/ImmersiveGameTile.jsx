@@ -50,6 +50,14 @@ const PLATFORM_COLORS = {
 };
 
 const COVER_IMAGE_SX = { width: "100%", height: "100%", objectFit: "cover" };
+const STATUS_BADGE_SX = {
+  width: 22,
+  height: 22,
+  borderRadius: "50%",
+  bgcolor: "rgba(0,0,0,0.65)",
+  display: "grid",
+  placeItems: "center",
+};
 
 function isLocalPath(path) {
   if (!path) return false;
@@ -76,6 +84,9 @@ export default function ImmersiveGameTile({
   const reportedPercent = downloadProgress?.percent;
   const percent = Number.isFinite(reportedPercent) ? Math.min(100, Math.max(0, reportedPercent)) : null;
   const showCoverProgress = showCover && percent != null;
+  const isRemoteOnly = game.sync_state === "remote_only" || game.sync_state === "RemoteOnly";
+  const hasLocalFile = typeof game.local_file_path === "string" && Boolean(game.local_file_path.trim());
+  const showStatusBadges = !downloadProgress && (game.is_favorite || isRemoteOnly || hasLocalFile);
   const brightness = focused ? "brightness(1.06)" : "brightness(1)";
   const platformColor = PLATFORM_COLORS[game.platform_id] || colors.primary;
   const platformSlug = platformBadgeLabel(game.platform_id);
@@ -234,80 +245,6 @@ export default function ImmersiveGameTile({
 
           {showNewBadge ? <NewGameBadge side={newBadgeSide} /> : null}
 
-          <Box
-            sx={{
-              position: "absolute",
-              bottom: 6,
-              left: 6,
-              right: 6,
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              pointerEvents: "none",
-            }}
-          >
-            {game.is_favorite ? (
-              <Box
-                sx={{
-                  width: 22,
-                  height: 22,
-                  borderRadius: "50%",
-                  bgcolor: "rgba(0,0,0,0.6)",
-                  backdropFilter: "blur(4px)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <FavoriteIcon sx={{ fontSize: 12, color: "#fff" }} />
-              </Box>
-            ) : (
-              <Box />
-            )}
-            <Box sx={{ flex: 1 }} />
-            {(() => {
-              const remote = game.sync_state === "remote_only" || game.sync_state === "RemoteOnly";
-              const synced = game.sync_state === "synced" || game.sync_state === "Synced";
-              if (remote) {
-                return (
-                  <Box
-                    sx={{
-                      width: 22,
-                      height: 22,
-                      borderRadius: "50%",
-                      bgcolor: "rgba(0,0,0,0.6)",
-                      backdropFilter: "blur(4px)",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }}
-                  >
-                    <CloudIcon sx={{ fontSize: 12, color: colors.secondaryLight }} />
-                  </Box>
-                );
-              }
-              if (synced) {
-                return (
-                  <Box
-                    sx={{
-                      width: 22,
-                      height: 22,
-                      borderRadius: "50%",
-                      bgcolor: "rgba(0,0,0,0.6)",
-                      backdropFilter: "blur(4px)",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }}
-                  >
-                    <CheckCircleIcon sx={{ fontSize: 12, color: "success.main" }} />
-                  </Box>
-                );
-              }
-              return null;
-            })()}
-          </Box>
-
           {showCoverProgress ? (
             <Box
               role="progressbar"
@@ -357,7 +294,7 @@ export default function ImmersiveGameTile({
             </Box>
           ) : null}
 
-          {showCover ? (
+          {showCover || showStatusBadges ? (
             <Box
               sx={{
                 position: "absolute",
@@ -366,26 +303,47 @@ export default function ImmersiveGameTile({
                 bottom: 0,
                 p: 1.25,
                 pt: 3,
-                background:
-                  "linear-gradient(transparent 0%, rgba(0,0,0,0.55) 40%, rgba(0,0,0,0.88) 100%)",
+                background: showCover
+                  ? "linear-gradient(transparent 0%, rgba(0,0,0,0.55) 40%, rgba(0,0,0,0.88) 100%)"
+                  : "transparent",
               }}
             >
-              <Typography
-                variant="subtitle2"
-                sx={{
-                  fontWeight: 700,
-                  color: "#fff",
-                  textShadow: "0 1px 3px rgba(0,0,0,0.9)",
-                  lineHeight: 1.25,
-                  display: "-webkit-box",
-                  WebkitLineClamp: 2,
-                  WebkitBoxOrient: "vertical",
-                  overflow: "hidden",
-                }}
-                title={game.name}
-              >
-                {game.name}
-              </Typography>
+              {showStatusBadges && (
+                <Box sx={{ display: "flex", mb: showCover ? 0.5 : 0 }}>
+                  {game.is_favorite && (
+                    <Box sx={STATUS_BADGE_SX}>
+                      <FavoriteIcon titleAccess="Favorite" sx={{ fontSize: 12, color: "#fff" }} />
+                    </Box>
+                  )}
+                  {(isRemoteOnly || hasLocalFile) && (
+                    <Box sx={{ ...STATUS_BADGE_SX, ml: "auto" }}>
+                      {isRemoteOnly ? (
+                        <CloudIcon titleAccess="Cloud only" sx={{ fontSize: 12, color: colors.secondaryLight }} />
+                      ) : (
+                        <CheckCircleIcon titleAccess="Installed" sx={{ fontSize: 12, color: "success.main" }} />
+                      )}
+                    </Box>
+                  )}
+                </Box>
+              )}
+              {showCover && (
+                <Typography
+                  variant="subtitle2"
+                  sx={{
+                    fontWeight: 700,
+                    color: "#fff",
+                    textShadow: "0 1px 3px rgba(0,0,0,0.9)",
+                    lineHeight: 1.25,
+                    display: "-webkit-box",
+                    WebkitLineClamp: 2,
+                    WebkitBoxOrient: "vertical",
+                    overflow: "hidden",
+                  }}
+                  title={game.name}
+                >
+                  {game.name}
+                </Typography>
+              )}
             </Box>
           ) : null}
         </Box>
