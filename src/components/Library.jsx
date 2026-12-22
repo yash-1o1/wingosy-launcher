@@ -22,6 +22,7 @@ import GameCard from "./GameCard";
 import { tauriDragRegionProps, tauriDragRegionSx, tauriNoDragProps, tauriNoDragSx } from "../utils/isTauri";
 import { useRomDownloads } from "../RomDownloadsContext";
 import { isLibrarySearchShortcut } from "../utils/keyboardShortcuts";
+import { LIBRARY_SORT_OPTIONS } from "../utils/gameFilters";
 import { DEFAULT_LIBRARY_GRID_COLUMNS, normalizeLibraryGridColumns } from "../utils/libraryDensity";
 import { invoke } from "@tauri-apps/api/core";
 
@@ -137,11 +138,7 @@ export default function Library({
             label="Sort by"
             onChange={(event) => onSortChange(event.target.value)}
           >
-            <MenuItem value="name">Name</MenuItem>
-            <MenuItem value="last_played">Recently played</MenuItem>
-            <MenuItem value="play_count">Most played</MenuItem>
-            <MenuItem value="play_time">Playtime</MenuItem>
-            <MenuItem value="release_year">Release year</MenuItem>
+            {LIBRARY_SORT_OPTIONS.map(({ id, label }) => <MenuItem key={id} value={id}>{label}</MenuItem>)}
           </Select>
         </FormControl>
         <IconButton

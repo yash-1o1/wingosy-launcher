@@ -21,6 +21,7 @@ function LibraryFixture({
 }) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [selectedPlatformId, setSelectedPlatformId] = useState("");
+  const [sortBy, setSortBy] = useState("name");
   return (
     <ImmersiveLibrary
       loading={false}
@@ -29,6 +30,8 @@ function LibraryFixture({
       platformDisplayNameById={platformDisplayNameById}
       selectedPlatformId={selectedPlatformId}
       onSelectedPlatformChange={setSelectedPlatformId}
+      sortBy={sortBy}
+      onSortChange={setSortBy}
       gridColumns={gridColumns}
       selectedIndex={selectedIndex}
       onSelectedIndexChange={setSelectedIndex}
@@ -49,7 +52,7 @@ describe("Immersive library initial jumps", () => {
     render(<LibraryFixture />);
     const library = screen.getByTestId("immersive-library");
     const picker = screen.getByRole("combobox", { name: "Jump to initial" });
-    expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual(["#", "A", "Б"]);
+    expect(within(picker).getAllByRole("option").map((option) => option.textContent)).toEqual(["#", "A", "Б"]);
 
     fireEvent.change(picker, { target: { value: "A" } });
     expect(screen.getByRole("button", { name: "Ástral" })).toHaveFocus();
@@ -75,7 +78,7 @@ describe("Immersive library initial jumps", () => {
     render(<LibraryFixture games={games} />);
     const library = screen.getByTestId("immersive-library");
     const picker = screen.getByRole("combobox", { name: "Jump to initial" });
-    expect(screen.getAllByRole("option").map(({ textContent }) => textContent)).toEqual(["L", "M", "O", "S"]);
+    expect(within(picker).getAllByRole("option").map(({ textContent }) => textContent)).toEqual(["L", "M", "O", "S"]);
     expect(screen.getByRole("button", { name: "The Legend of Zelda" }).closest("[data-immersive-index]"))
       .toHaveAttribute("data-immersive-index", "0");
 
@@ -98,6 +101,45 @@ describe("Immersive library initial jumps", () => {
     expect(screen.getByText("No games found.")).toBeInTheDocument();
     expect(fireEvent.keyDown(library, { key: "Home" })).toBe(false);
     expect(initial()).toHaveValue("#");
+  });
+});
+
+describe("Immersive library sorting", () => {
+  afterEach(cleanup);
+
+  it("sorts the selected platform and leaves the picker focused", () => {
+    const games = [
+      { id: 1, name: "Alpha", platform_id: "snes", personal_rating: 1 },
+      { id: 2, name: "Beta", platform_id: "nes", personal_rating: 5 },
+      { id: 3, name: "Gamma", platform_id: "snes", personal_rating: 4 },
+    ];
+    const onSelectGame = vi.fn();
+    render(<LibraryFixture games={games} onSelectGame={onSelectGame} />);
+    const library = screen.getByTestId("immersive-library");
+    fireEvent.change(screen.getByRole("combobox", { name: "Platform" }), { target: { value: "snes" } });
+    const sort = screen.getByRole("combobox", { name: "Sort by" });
+    sort.focus();
+    fireEvent.change(sort, { target: { value: "personal_rating" } });
+    expect(sort).toHaveFocus();
+    expect(screen.queryByRole("button", { name: "Beta" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("combobox", { name: "Jump to initial" })).not.toBeInTheDocument();
+    fireEvent.keyDown(library, { key: "Enter" });
+    expect(onSelectGame).toHaveBeenLastCalledWith(games[2]);
+  });
+
+  it("cycles sort from X in All and restores the choice after visiting Favorites", () => {
+    render(<LibraryFixture />);
+    const library = screen.getByTestId("immersive-library");
+    const sort = () => screen.getByRole("combobox", { name: "Sort by" });
+    fireEvent.keyDown(library, { key: "x" });
+    expect(sort()).toHaveValue("last_played");
+    fireEvent.keyDown(library, { key: "x", repeat: true });
+    expect(sort()).toHaveValue("last_played");
+    fireEvent.keyDown(library, { key: "PageDown" });
+    expect(screen.queryByRole("combobox", { name: "Sort by" })).not.toBeInTheDocument();
+    fireEvent.keyDown(library, { key: "x" });
+    fireEvent.keyDown(library, { key: "PageUp" });
+    expect(sort()).toHaveValue("last_played");
   });
 });
 

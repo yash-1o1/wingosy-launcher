@@ -1,5 +1,17 @@
 const titleCollator = new Intl.Collator(undefined, { sensitivity: "base" });
 
+export const LIBRARY_SORT_OPTIONS = [
+  { id: "name", label: "Name" },
+  { id: "last_played", label: "Recently played" },
+  { id: "play_count", label: "Most played" },
+  { id: "play_time", label: "Playtime" },
+  { id: "release_year", label: "Release year" },
+  { id: "user_rating", label: "Community rating" },
+  { id: "personal_rating", label: "Personal rating" },
+  { id: "personal_difficulty", label: "Personal difficulty" },
+  { id: "created_at", label: "Recently added" },
+];
+
 export function librarySortTitle(title) {
   return title?.trim().replace(/^(?:the|an|a)\s+(?=\S)/i, "");
 }
@@ -120,6 +132,12 @@ export function sortVisibleGames(
         return compareValues(left.play_time_minutes, right.play_time_minutes, descending);
       case "release_year":
         return compareValues(left.release_year, right.release_year, descending);
+      case "user_rating":
+      case "personal_rating":
+      case "personal_difficulty":
+        return compareValues(positiveRating(left[sortBy]), positiveRating(right[sortBy]), descending);
+      case "created_at":
+        return compareValues(parsedDate(left.created_at), parsedDate(right.created_at), descending);
       default:
         return compareValues(librarySortTitle(left.name), librarySortTitle(right.name), descending, titleCollator.compare)
           || compareValues(left.name, right.name, descending, titleCollator.compare);
@@ -127,6 +145,15 @@ export function sortVisibleGames(
   });
 
   return sorted;
+}
+
+function positiveRating(value) {
+  return Number.isFinite(value) && value > 0 ? value : null;
+}
+
+function parsedDate(value) {
+  const timestamp = Date.parse(value);
+  return Number.isFinite(timestamp) ? timestamp : null;
 }
 
 export function prioritizeInstalledGames(games) {

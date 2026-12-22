@@ -15,7 +15,7 @@ import CloudDownloadIcon from "@mui/icons-material/CloudDownload";
 import CloudSyncIcon from "@mui/icons-material/CloudSync";
 import Badge from "@mui/material/Badge";
 import { scrollFocusedTileIntoView } from "./scrollFocusedTile";
-import { librarySortTitle, prioritizeInstalledGames, selectRecentPlayableGames, sortVisibleGames } from "../utils/gameFilters";
+import { LIBRARY_SORT_OPTIONS, librarySortTitle, prioritizeInstalledGames, selectRecentPlayableGames, sortVisibleGames } from "../utils/gameFilters";
 import { isImmersiveHomeShortcut } from "../utils/keyboardShortcuts";
 import { DEFAULT_LIBRARY_GRID_COLUMNS } from "../utils/libraryDensity";
 
@@ -51,6 +51,8 @@ export default function ImmersiveLibrary({
   platformDisplayNameById,
   selectedPlatformId = "",
   onSelectedPlatformChange,
+  sortBy = "name",
+  onSortChange,
   gridColumns = DEFAULT_LIBRARY_GRID_COLUMNS,
   selectedIndex,
   onSelectedIndexChange,
@@ -67,6 +69,7 @@ export default function ImmersiveLibrary({
   const rootRef = useRef(null);
   const scrollRef = useRef(null);
   const platformPickerRef = useRef(null);
+  const sortPickerRef = useRef(null);
   const { colors } = useAppTheme();
   const { getProgress, activeCount } = useRomDownloads();
 
@@ -76,7 +79,6 @@ export default function ImmersiveLibrary({
   );
 
   const recent = useMemo(() => selectRecentPlayableGames(games), [games]);
-  const alphabeticalGames = useMemo(() => sortVisibleGames(games), [games]);
   const platformOptions = useMemo(() => {
     const ids = new Set(games.map((game) => game.platform_id).filter(Boolean));
     return [...ids]
@@ -90,21 +92,21 @@ export default function ImmersiveLibrary({
   const visibleGames = useMemo(() => {
     if (section === "favorites") return favorites;
     if (section === "recent") return recent;
-    return activePlatformId
-      ? alphabeticalGames.filter((game) => game.platform_id === activePlatformId)
-      : alphabeticalGames;
-  }, [section, activePlatformId, alphabeticalGames, favorites, recent]);
+    const filtered = activePlatformId ? games.filter((game) => game.platform_id === activePlatformId) : games;
+    return sortVisibleGames(filtered, sortBy);
+  }, [section, activePlatformId, games, sortBy, favorites, recent]);
+  const showSortPicker = !loading && section === "all" && visibleGames.length > 0;
 
   const firstIndexByInitial = useMemo(() => {
     const index = new Map();
-    if (section === "all") {
+    if (section === "all" && sortBy === "name") {
       visibleGames.forEach((game, position) => {
         const initial = titleInitial(game.name);
         if (!index.has(initial)) index.set(initial, position);
       });
     }
     return index;
-  }, [section, visibleGames]);
+  }, [section, sortBy, visibleGames]);
   const initials = useMemo(() => [...firstIndexByInitial.keys()].sort((a, b) => a.localeCompare(b)), [firstIndexByInitial]);
   const currentInitial = titleInitial(visibleGames[selectedIndex]?.name);
 
@@ -132,16 +134,21 @@ export default function ImmersiveLibrary({
     if (!visibleGames.length) return;
     // Keep the focused tile visible when navigating with keyboard/controller.
     const id = window.requestAnimationFrame(() => {
-      if (document.activeElement === platformPickerRef.current) return;
+      if (document.activeElement === platformPickerRef.current || document.activeElement === sortPickerRef.current) return;
       const tile = tileAt(gridRef.current, selectedIndex);
       focusTile(tile);
       scrollFocusedTileIntoView(scrollRef.current, tile);
     });
     return () => window.cancelAnimationFrame(id);
-  }, [loading, section, activePlatformId, selectedIndex, visibleGames.length]);
+  }, [loading, section, activePlatformId, sortBy, selectedIndex, visibleGames.length]);
 
   function selectPlatform(id) {
     onSelectedPlatformChange(id);
+    onSelectedIndexChange(0);
+  }
+
+  function selectSort(value) {
+    onSortChange(value);
     onSelectedIndexChange(0);
   }
 
@@ -211,6 +218,15 @@ export default function ImmersiveLibrary({
     }
 
     if (loading) return;
+
+    if (showSortPicker && (e.key === "x" || e.key === "X") && !e.ctrlKey && !e.altKey && !e.metaKey) {
+      e.preventDefault();
+      if (e.repeat) return;
+      setKeyboardNavigation(true);
+      const current = LIBRARY_SORT_OPTIONS.findIndex(({ id }) => id === sortBy);
+      selectSort(LIBRARY_SORT_OPTIONS[(current + 1) % LIBRARY_SORT_OPTIONS.length].id);
+      return;
+    }
 
     if (showPlatformPicker && (e.key === "," || e.key === ".")) {
       e.preventDefault();
@@ -382,26 +398,48 @@ export default function ImmersiveLibrary({
         </Stack>
       </Box>
 
-      {showPlatformPicker && (
+      {(showPlatformPicker || showSortPicker) && (
         <Stack direction="row" spacing={2} useFlexGap alignItems="center" sx={{ px: 5, pb: 1, flexWrap: "wrap" }}>
-          <Typography component="label" variant="body2" htmlFor="immersive-library-platform">
-            Platform
-          </Typography>
-          <Box
-            ref={platformPickerRef}
-            component="select"
-            id="immersive-library-platform"
-            value={activePlatformId}
-            onChange={(e) => selectPlatform(e.currentTarget.value)}
-            sx={PICKER_STYLE}
-          >
-            <option value="">All platforms</option>
-            {platformOptions.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
-          </Box>
-          <Typography role="status" variant="body2" color="text.secondary">
-            {visibleGames.length} {visibleGames.length === 1 ? "game" : "games"}
-          </Typography>
-          <Typography variant="caption" color="text.secondary">, / . or L3 / R3</Typography>
+          {showPlatformPicker && (
+            <Stack direction="row" spacing={2} useFlexGap alignItems="center" sx={{ flexWrap: "wrap" }}>
+              <Typography component="label" variant="body2" htmlFor="immersive-library-platform">
+                Platform
+              </Typography>
+              <Box
+                ref={platformPickerRef}
+                component="select"
+                id="immersive-library-platform"
+                value={activePlatformId}
+                onChange={(e) => selectPlatform(e.currentTarget.value)}
+                sx={PICKER_STYLE}
+              >
+                <option value="">All platforms</option>
+                {platformOptions.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+              </Box>
+              <Typography role="status" variant="body2" color="text.secondary">
+                {visibleGames.length} {visibleGames.length === 1 ? "game" : "games"}
+              </Typography>
+              <Typography variant="caption" color="text.secondary">, / . or L3 / R3</Typography>
+            </Stack>
+          )}
+          {showSortPicker && (
+            <Stack direction="row" spacing={2} useFlexGap alignItems="center" sx={{ flexWrap: "wrap" }}>
+              <Typography component="label" variant="body2" htmlFor="immersive-library-sort">
+                Sort by
+              </Typography>
+              <Box
+                ref={sortPickerRef}
+                component="select"
+                id="immersive-library-sort"
+                value={sortBy}
+                onChange={(e) => selectSort(e.currentTarget.value)}
+                sx={PICKER_STYLE}
+              >
+                {LIBRARY_SORT_OPTIONS.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+              </Box>
+              <Typography variant="caption" color="text.secondary">X to cycle</Typography>
+            </Stack>
+          )}
         </Stack>
       )}
 

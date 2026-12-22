@@ -22,9 +22,9 @@ branding, release metadata, obsolete intermediate fixes, or code verbatim.
 - Argosy: `C:\Users\yash6\repos\argosy-launcher`
 - Wingosy: `C:\Users\yash6\repos\wingosy-launcher`
 - Argosy first commit: `900808dc5c938f0e42b779b4c1240a41d8bc4414` — Initial commit: Argosy Launcher
-- Argosy baseline observed: `c7b54a12a739892cba2efa975fbecf4778c5e802` — verified 2026-12-21
-- Baseline history size: 4,382 commits on `origin/main`
-- Wingosy baseline observed: `dc1f528` — 2026-12-21 synced `origin/main`
+- Argosy baseline observed: `fb75216c894258eff3961c5c0267320cea4d91c8` — verified 2026-12-22
+- Baseline history size: 4,441 commits on `origin/main`
+- Wingosy baseline observed: `879844e` — 2026-12-22 synced `origin/main`
 - Audit direction: oldest → newest, first-parent-independent chronological order from `git log --reverse origin/main`
 
 ### Baseline correction (2026-09-23)
@@ -410,11 +410,11 @@ code paths still relies on CI on `windows-latest`.
 
 ## Audit cursor
 
-- Last fully audited Argosy commit: `f8a49e2aa5129cd0d49fd6c801ebf8cf0ffcfcfc`
-- Next Argosy commit: `d731477e93fbf1311ac362678bcaffc69fa97899`
-- Audited: 749 / 4,382 baseline commits
-- Portable candidates waiting: 180
-- Last tracker update: 2026-12-21
+- Last fully audited Argosy commit: `41d76abe527fc0687c879e45190b471459dc2259`
+- Next Argosy commit: `0080e3915b7e04003926aeba3250bec5fb97503d`
+- Audited: 751 / 4,441 baseline commits
+- Portable candidates waiting: 181
+- Last tracker update: 2026-12-22
 
 The first automated parity run must begin with `900808d`. A run may inspect as
 many consecutive commits as needed to locate one or two coherent features, but
@@ -1173,6 +1173,8 @@ must record every inspected commit before advancing this cursor.
 | 747 | `dbaff4b` | 2026-02-19 | Add Steam launcher install buttons to Game Data settings | not-portable | The buttons install Android Steam compatibility apps from APKs or the Play Store. |
 | 748 | `c498da8` | 2026-02-19 | Remove "No emulator installed" message from library header | already-covered | Wingosy's library headers already display platform names without installation warnings. |
 | 749 | `f8a49e2` | 2026-02-19 | Add favorite and installed status icons to dual-screen game cards | implemented | Immersive cards show labeled favorite and availability badges above the title. Installed status includes local-only games with a library file path. Download progress takes precedence over these badges. |
+| 750 | `d731477` | 2026-02-19 | Fix Vita3K launch reliability and session cleanup | not-portable | The fix controls Android activity history and background/resume behavior. Wingosy starts a Windows Vita3K process directly. |
+| 751 | `41d76ab` | 2026-02-20 | Add sort options with sectioned grid to library views | candidate | Desktop and Immersive All now share nine sort fields, including community and personal ratings, difficulty, and date added. Immersive controller X cycles the fields. Group headings and metric-based section jumps remain a candidate. Wingosy retains the community rating supplied by its existing metadata resolver. |
 
 ## Implemented parity outside the chronological audit
 
@@ -1191,6 +1193,7 @@ Argosy commits must still be recorded when encountered.
 
 | Argosy commit | Candidate | Scope needed to resolve |
 |---|---|---|
+| `41d76ab` | Grouped library sort sections and controller jumps | Add useful headings and jumps for metric sorts while preserving platform filters, stable selection, directional navigation, and artwork density. Keep unknown metadata together at the end. |
 | `0e4296d`, `5ece674` | Resumable, pausable concurrent ROM downloads | Native persistent job queue, Range-capable transfer restart, queue policy, retained completed/failed results, controller-focusable desktop/immersive controls, and explicit retry, remove, and clear-finished actions. |
 | `6ecfe99` | Non-blocking cleanup after cancelling downloads | Complete this only alongside the durable transfer-job model so cancellation, partial-file cleanup, and restart recovery share one state machine. Large local-ROM deletion was resolved by `689be34`. |
 | `3de24f3`, `76e2cc7`, `c8131a1`, `d152e97`, `ae55b79`, `e610a1f`, `a9aa0b6`, `b5c9dd1`, `e976464`, `0b8a4a3`, `9faeab5`, `0a4e0ef`, `4b7e493`, `13c0fbc`, `c49bb55`, `b452aba`, `1da6ae8`, `99b3ebc`, `d8e73c7`, `e32375d`, `0dcd509`, `52b6db1`, `d0b8834`, `1c84c21` | Extend automatic path-aware RomM save sync, per-emulator path overrides, and recovery-safe sync filters | Add Windows save resolvers and override validation incrementally per emulator with live RomM negotiation proof; use server filenames as a safe restore fallback only after identity and destination validation; treat RetroArch overrides as base paths while retaining core/content subfolders; add validated Dolphin GCI/Card A/B and Wii NAND discovery, Vita3K roots, stable emulator/fork identities, and stable folder-content hashing; validate the effective path before launch, responses, free space, minimum content and reversible backups; add opt-in bad-dump/hack/extension filtering using primary content metadata instead of guessing from folder labels, and report aggregate skip reasons without private filenames. For Dolphin, include header-matched GCI saves under validated overrides that point directly to card folders. Detect local changes against the last applied save before replacement, keep a verified rollback, and separate stale metadata from pending uploads and backups during cache management. For an explicit local scan, detect changed saves for installed games, confirm transfers and negotiate with RomM before writing, and exclude RetroArch saves owned by native WebDAV. Consider stable content-based deduplication and debounced local snapshots only after proving reliable completed-write boundaries, crash recovery, and the emulator's sync ownership. |
@@ -1329,6 +1332,7 @@ chronological work can proceed safely.
 | 2026-12-19 | `5510619..80b9586` inclusive (5 commits) | Require a fresh setup confirmation and wait for active scans or sync | Same commit as this entry | 10 targeted and 127 full frontend tests, typecheck, lint (0 errors, 8 existing warnings), production build (chunk-size warning), and Git diff checks passed locally. Tests simulated keyboard/controller input and mocked native calls. | Refreshed Argosy baseline to `cda4a1263` / 4,360 and advanced to commit 732. Added one disposition to the Immersive settings focus backlog, for 173 candidates. Argos social integration and opt-in RomM sync for personal ratings, difficulty, and completion remain open. |
 | 2026-12-20 | `8f3fe89..c1decfa` inclusive (6 commits) | Preserve the ROM folder and existing configuration when setup finishes | `d27d2c6` | 6 targeted and 127 full frontend tests, typecheck, lint (0 errors, 8 existing warnings), production build (chunk-size warning), 27 focused Rust tests, and Git diff checks passed locally. Smart App Control blocked the local integration test executable (`os error 4551`). Windows CI run `50654191935` passed frontend coverage, Cargo tests, strict Clippy, Rust coverage, and artifact upload. | Refreshed Argosy baseline to `45d2ffb62` / 4,365 and advanced to commit 738. Added two candidates, bringing the backlog to 175. Argos social integration and opt-in RomM sync for personal ratings, difficulty, and completion remain open. |
 | 2026-12-21 | `efeeb51..f8a49e2` inclusive (11 commits) | Clarify favorite, installed, and cloud-only status on Immersive cards | Same commit as this entry | 16 targeted and 130 full frontend tests, typecheck, lint (0 errors, 8 existing warnings), production build (chunk-size warning), and Git diff checks passed locally. Card tests simulated library and download states. | Refreshed Argosy baseline to `c7b54a12a` / 4,382 and advanced to commit 749. Five candidate dispositions extend existing add-on, save-sync, and controller backlogs, for 180 total. Argos social integration and opt-in RomM sync for personal ratings, difficulty, and completion remain open. |
+| 2026-12-22 | `d731477..41d76ab` inclusive (2 commits) | Offer nine library sort fields in Desktop and Immersive All | Same commit as this entry | 44 targeted and 137 full frontend tests, typecheck, lint (0 errors, 8 existing warnings), production build (chunk-size warning), and Git diff checks passed locally. Tests simulated input and sort changes. | Refreshed Argosy baseline to `fb75216c8` / 4,441 and advanced to commit 751. Grouped sort sections remain a candidate, for 181 total. Argos social integration and opt-in RomM sync for personal ratings, difficulty, and completion remain open. |
 
 ## Completion rule
 

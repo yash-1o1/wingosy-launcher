@@ -68,6 +68,28 @@ describe("useGamepadKeyboardMapper", () => {
     expect(recordKey.mock.calls.map(([event]) => event.key)).toEqual(["ArrowLeft", "ArrowDown"]);
   });
 
+  it("dispatches one sort shortcut per X press only with the library focused", () => {
+    const library = document.createElement("div");
+    library.dataset.testid = "immersive-library";
+    library.tabIndex = 0;
+    document.body.append(library);
+    try {
+      pad.buttons[2] = { pressed: true };
+      poll(0, 0);
+      expect(recordKey).not.toHaveBeenCalled();
+
+      pad.buttons[2].pressed = false;
+      poll(0, 0);
+      library.focus();
+      pad.buttons[2].pressed = true;
+      poll(0, 0);
+      poll(0, 0);
+      expect(recordKey.mock.calls.map(([event]) => event.key)).toEqual(["x"]);
+    } finally {
+      library.remove();
+    }
+  });
+
   it.each([
     ["trigger", 6, 7, "[", "]"],
     ["stick click", 10, 11, ",", "."],

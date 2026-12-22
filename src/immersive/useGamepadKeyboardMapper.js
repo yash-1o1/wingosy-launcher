@@ -31,6 +31,7 @@ const KEY_TO_CODE = {
   F: "KeyF",
   h: "KeyH",
   H: "KeyH",
+  x: "KeyX",
 };
 
 function buildKeydown(key) {
@@ -43,7 +44,7 @@ function buildKeydown(key) {
   });
 }
 
-function dispatchLibraryJump(key) {
+function dispatchLibraryKey(key) {
   const library = document.querySelector('[data-testid="immersive-library"]');
   if (library?.contains(document.activeElement)) library.dispatchEvent(buildKeydown(key));
 }
@@ -82,6 +83,7 @@ function dispatchKey(key) {
  * - LT/RT: brackets (title initial jumps in library)
  * - L3/R3: comma/period (platform cycling in library)
  * - Start: "s" (open settings in library)
+ * - X: "x" (cycle sort options in library)
  * - Y: "f" (toggle favorite for the focused library game)
  * - Back/View: "h" (toggle on-screen help/hints)
  */
@@ -109,6 +111,7 @@ export function useGamepadKeyboardMapper({
     r3: false,
     start: false,
     back: false,
+    x: false,
     y: false,
   });
 
@@ -177,6 +180,7 @@ export function useGamepadKeyboardMapper({
         r3: gp.mapping === "standard" && Boolean(b[11]?.pressed),
         start: pressedStart,
         back: pressedBack,
+        x: gp.mapping === "standard" && Boolean(b[2]?.pressed),
         y: pressedY,
       };
 
@@ -187,11 +191,12 @@ export function useGamepadKeyboardMapper({
       if (digital.b && !prev.b) dispatchKey("Escape");
       if (digital.lb && !prev.lb) dispatchKey("PageUp");
       if (digital.rb && !prev.rb) dispatchKey("PageDown");
-      if (digital.lt && !prev.lt) dispatchLibraryJump("[");
-      if (digital.rt && !prev.rt) dispatchLibraryJump("]");
-      if (digital.l3 && !prev.l3) dispatchLibraryJump(",");
-      if (digital.r3 && !prev.r3) dispatchLibraryJump(".");
+      if (digital.lt && !prev.lt) dispatchLibraryKey("[");
+      if (digital.rt && !prev.rt) dispatchLibraryKey("]");
+      if (digital.l3 && !prev.l3) dispatchLibraryKey(",");
+      if (digital.r3 && !prev.r3) dispatchLibraryKey(".");
       if (digital.start && !prev.start) dispatchKey("s");
+      if (digital.x && !prev.x) dispatchLibraryKey("x");
       if (digital.y && !prev.y) dispatchKey("f");
       if (digital.back && !prev.back) dispatchKey("h");
 

@@ -98,6 +98,27 @@ describe("sortVisibleGames", () => {
     expect(sortVisibleGames(sortableGames, "last_played").map((game) => game.id)).toEqual([2, 1, 3]);
     expect(sortVisibleGames(sortableGames, "release_year").map((game) => game.id)).toEqual([2, 1, 3]);
   });
+
+  it.each(["user_rating", "personal_rating", "personal_difficulty"])("keeps unset %s at the end in either direction", (field) => {
+    const games = [
+      { id: 1, [field]: 0 },
+      { id: 2, [field]: 4 },
+      { id: 3, [field]: 2 },
+      { id: 4, [field]: null },
+    ];
+    expect(sortVisibleGames(games, field).map(({ id }) => id)).toEqual([2, 3, 1, 4]);
+    expect(sortVisibleGames(games, field, false).map(({ id }) => id)).toEqual([3, 2, 1, 4]);
+  });
+
+  it("orders additions by timestamp across different widths of fractional seconds", () => {
+    const games = [
+      { id: 1, created_at: "2026-01-01T01:00:00Z" },
+      { id: 2, created_at: "2026-01-01T01:00:00.100Z" },
+      { id: 3, created_at: null },
+      { id: 4, created_at: "unknown" },
+    ];
+    expect(sortVisibleGames(games, "created_at").map(({ id }) => id)).toEqual([2, 1, 3, 4]);
+  });
 });
 
 describe("selectRecentPlayableGames", () => {
