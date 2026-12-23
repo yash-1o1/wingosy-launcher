@@ -55,7 +55,7 @@ export default function ImmersiveHintBar({ view, visible = true }) {
             { label: "A / Enter", detail: "Open" },
             { label: "Y / F", detail: "Favorite" },
             { label: "B / Esc", detail: "Exit" },
-            { label: "LB/RB", detail: "All / Favorites / Recent" },
+            { label: "LB/RB", detail: "Switch library view" },
             { label: "Menu / S", detail: "Settings" },
             { label: "View / H", detail: "Hide help" },
           ];

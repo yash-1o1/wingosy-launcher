@@ -209,6 +209,47 @@ describe("Immersive library platform filtering", () => {
   });
 });
 
+describe("Immersive Installed view", () => {
+  afterEach(cleanup);
+
+  it("cycles to Installed and applies the existing platform and sort controls", () => {
+    const games = [
+      { id: 1, name: "Alpha", platform_id: "snes", personal_rating: 1, local_file_path: "Alpha.sfc" },
+      { id: 2, name: "Beta", platform_id: "snes", personal_rating: 5, local_file_path: "Beta.sfc" },
+      { id: 3, name: "Cloud", platform_id: "snes", sync_state: "RemoteOnly", local_file_path: "stale.sfc" },
+      { id: 4, name: "Missing", platform_id: "snes", local_file_path: " " },
+      { id: 5, name: "Zelda", platform_id: "nes", local_file_path: "Zelda.nes" },
+    ];
+    const onSelectGame = vi.fn();
+    render(<LibraryFixture games={games} onSelectGame={onSelectGame} />);
+    const library = screen.getByTestId("immersive-library");
+    fireEvent.keyDown(library, { key: "PageUp" });
+
+    expect(screen.getByRole("button", { name: "Installed", pressed: true })).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("3 games");
+    expect(screen.queryByRole("button", { name: "Cloud" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Missing" })).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getByRole("combobox", { name: "Platform" }), { target: { value: "snes" } });
+    expect(screen.getByRole("status")).toHaveTextContent("2 games");
+    const initials = screen.getByRole("combobox", { name: "Jump to initial" });
+    expect(within(initials).getAllByRole("option").map(({ textContent }) => textContent)).toEqual(["A", "B"]);
+    fireEvent.change(screen.getByRole("combobox", { name: "Sort by" }), { target: { value: "personal_rating" } });
+    fireEvent.keyDown(library, { key: "Enter" });
+    expect(onSelectGame).toHaveBeenLastCalledWith(games[1]);
+  });
+
+  it("shows an empty Installed view and returns to the full library with Home", () => {
+    render(<LibraryFixture />);
+    fireEvent.click(screen.getByRole("button", { name: "Installed" }));
+    expect(screen.getByText("No games found.")).toBeInTheDocument();
+
+    fireEvent.keyDown(screen.getByTestId("immersive-library"), { key: "Home" });
+    expect(screen.getByRole("button", { name: "All", pressed: true })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "123 Racer" })).toBeInTheDocument();
+  });
+});
+
 describe("Immersive library density", () => {
   afterEach(cleanup);
 

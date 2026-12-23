@@ -15,11 +15,24 @@ import CloudDownloadIcon from "@mui/icons-material/CloudDownload";
 import CloudSyncIcon from "@mui/icons-material/CloudSync";
 import Badge from "@mui/material/Badge";
 import { scrollFocusedTileIntoView } from "./scrollFocusedTile";
-import { LIBRARY_SORT_OPTIONS, librarySortTitle, prioritizeInstalledGames, selectRecentPlayableGames, sortVisibleGames } from "../utils/gameFilters";
+import {
+  hasLocalGameFile,
+  isRemoteOnlyGame,
+  LIBRARY_SORT_OPTIONS,
+  librarySortTitle,
+  prioritizeInstalledGames,
+  selectRecentPlayableGames,
+  sortVisibleGames,
+} from "../utils/gameFilters";
 import { isImmersiveHomeShortcut } from "../utils/keyboardShortcuts";
 import { DEFAULT_LIBRARY_GRID_COLUMNS } from "../utils/libraryDensity";
 
-const SECTIONS = ["all", "favorites", "recent"];
+const SECTIONS = [
+  { id: "all", label: "All" },
+  { id: "favorites", label: "Favorites" },
+  { id: "recent", label: "Recent" },
+  { id: "installed", label: "Installed" },
+];
 const PICKER_STYLE = {
   fontFamily: "inherit",
   fontSize: "1.125rem",
@@ -63,7 +76,7 @@ export default function ImmersiveLibrary({
   onOpenSync,
   onToggleFavorite,
 }) {
-  const [section, setSection] = useState("all"); // all | favorites | recent
+  const [section, setSection] = useState("all");
   const [keyboardNavigation, setKeyboardNavigation] = useState(false);
   const gridRef = useRef(null);
   const rootRef = useRef(null);
@@ -86,36 +99,40 @@ export default function ImmersiveLibrary({
       .sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
   }, [games, platformDisplayNameById]);
   const availablePlatformId = platformOptions.some(({ id }) => id === selectedPlatformId) ? selectedPlatformId : "";
-  const activePlatformId = section === "all" ? availablePlatformId : "";
-  const showPlatformPicker = !loading && section === "all" && platformOptions.length > 0;
+  const usesLibraryFilters = section === "all" || section === "installed";
+  const activePlatformId = usesLibraryFilters ? availablePlatformId : "";
+  const showPlatformPicker = !loading && usesLibraryFilters && platformOptions.length > 0;
 
   const visibleGames = useMemo(() => {
     if (section === "favorites") return favorites;
     if (section === "recent") return recent;
-    const filtered = activePlatformId ? games.filter((game) => game.platform_id === activePlatformId) : games;
+    const filtered = games.filter((game) =>
+      (!activePlatformId || game.platform_id === activePlatformId) &&
+      (section !== "installed" || (hasLocalGameFile(game) && !isRemoteOnlyGame(game)))
+    );
     return sortVisibleGames(filtered, sortBy);
   }, [section, activePlatformId, games, sortBy, favorites, recent]);
-  const showSortPicker = !loading && section === "all" && visibleGames.length > 0;
+  const showSortPicker = !loading && usesLibraryFilters && visibleGames.length > 0;
 
   const firstIndexByInitial = useMemo(() => {
     const index = new Map();
-    if (section === "all" && sortBy === "name") {
+    if (usesLibraryFilters && sortBy === "name") {
       visibleGames.forEach((game, position) => {
         const initial = titleInitial(game.name);
         if (!index.has(initial)) index.set(initial, position);
       });
     }
     return index;
-  }, [section, sortBy, visibleGames]);
+  }, [usesLibraryFilters, sortBy, visibleGames]);
   const initials = useMemo(() => [...firstIndexByInitial.keys()].sort((a, b) => a.localeCompare(b)), [firstIndexByInitial]);
   const currentInitial = titleInitial(visibleGames[selectedIndex]?.name);
 
   useEffect(() => {
     if (!loading && selectedPlatformId !== availablePlatformId) {
       onSelectedPlatformChange(availablePlatformId);
-      if (section === "all") onSelectedIndexChange(0);
+      if (usesLibraryFilters) onSelectedIndexChange(0);
     }
-  }, [loading, selectedPlatformId, availablePlatformId, section, onSelectedPlatformChange, onSelectedIndexChange]);
+  }, [loading, selectedPlatformId, availablePlatformId, usesLibraryFilters, onSelectedPlatformChange, onSelectedIndexChange]);
 
   useEffect(() => {
     if (selectedIndex >= visibleGames.length) {
@@ -152,14 +169,17 @@ export default function ImmersiveLibrary({
     onSelectedIndexChange(0);
   }
 
-  function cycleSection(delta) {
-    const idx = SECTIONS.indexOf(section);
-    const next = SECTIONS[(idx + delta + SECTIONS.length) % SECTIONS.length] || "all";
-    setKeyboardNavigation(true);
+  function selectSection(next) {
+    if (next === section) return;
     setSection(next);
     onSelectedIndexChange(0);
-    rootRef.current?.focus?.();
-    focusTile(tileAt(gridRef.current, 0));
+  }
+
+  function cycleSection(delta) {
+    const current = SECTIONS.findIndex(({ id }) => id === section);
+    const next = SECTIONS[(current + delta + SECTIONS.length) % SECTIONS.length];
+    setKeyboardNavigation(true);
+    selectSection(next.id);
   }
 
   function selectTile(index) {
@@ -312,7 +332,7 @@ export default function ImmersiveLibrary({
           WebkitBackdropFilter: "blur(14px)",
         })}
       >
-        <Stack direction="row" alignItems="center" spacing={2}>
+        <Stack direction="row" alignItems="center" spacing={2} useFlexGap sx={{ flexWrap: "wrap" }}>
           <LauncherIcon size={48} />
           <Box sx={{ minWidth: 0 }}>
             <Typography
@@ -334,27 +354,17 @@ export default function ImmersiveLibrary({
             </Typography>
           </Box>
           <Box sx={{ flex: 1 }} />
-          <Button
-            variant={section === "all" ? "contained" : "outlined"}
-            onClick={() => setSection("all")}
-            sx={{ borderRadius: 2, px: 2.25, textTransform: "none", fontWeight: 700 }}
-          >
-            All
-          </Button>
-          <Button
-            variant={section === "favorites" ? "contained" : "outlined"}
-            onClick={() => setSection("favorites")}
-            sx={{ borderRadius: 2, px: 2.25, textTransform: "none", fontWeight: 700 }}
-          >
-            Favorites
-          </Button>
-          <Button
-            variant={section === "recent" ? "contained" : "outlined"}
-            onClick={() => setSection("recent")}
-            sx={{ borderRadius: 2, px: 2.25, textTransform: "none", fontWeight: 700 }}
-          >
-            Recent
-          </Button>
+          {SECTIONS.map(({ id, label }) => (
+            <Button
+              key={id}
+              aria-pressed={section === id}
+              variant={section === id ? "contained" : "outlined"}
+              onClick={() => selectSection(id)}
+              sx={{ borderRadius: 2, px: 2.25, textTransform: "none", fontWeight: 700 }}
+            >
+              {label}
+            </Button>
+          ))}
           <Divider flexItem orientation="vertical" sx={{ mx: 0.5 }} />
           {onOpenDownloads ? (
             <Badge

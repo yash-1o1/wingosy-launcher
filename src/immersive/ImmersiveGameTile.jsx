@@ -11,6 +11,7 @@ import { convertFileSrc } from "@tauri-apps/api/core";
 import { useAppTheme } from "../ThemeContext";
 import { platformBadgeLabel } from "../utils/platformIcons";
 import { isRecentlyAddedUnplayed } from "../utils/gameBadges";
+import { hasLocalGameFile, isRemoteOnlyGame } from "../utils/gameFilters";
 import {
   coverAspectRatioCss,
   coverFrameShadow,
@@ -84,8 +85,8 @@ export default function ImmersiveGameTile({
   const reportedPercent = downloadProgress?.percent;
   const percent = Number.isFinite(reportedPercent) ? Math.min(100, Math.max(0, reportedPercent)) : null;
   const showCoverProgress = showCover && percent != null;
-  const isRemoteOnly = game.sync_state === "remote_only" || game.sync_state === "RemoteOnly";
-  const hasLocalFile = typeof game.local_file_path === "string" && Boolean(game.local_file_path.trim());
+  const isRemoteOnly = isRemoteOnlyGame(game);
+  const hasLocalFile = hasLocalGameFile(game);
   const showStatusBadges = !downloadProgress && (game.is_favorite || isRemoteOnly || hasLocalFile);
   const brightness = focused ? "brightness(1.06)" : "brightness(1)";
   const platformColor = PLATFORM_COLORS[game.platform_id] || colors.primary;

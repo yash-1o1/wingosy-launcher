@@ -38,8 +38,7 @@ export function filterVisibleGames(
       return false;
     }
 
-    const remoteOnly =
-      String(game.sync_state).toLowerCase().replace(/[^a-z]/g, "") === "remoteonly";
+    const remoteOnly = isRemoteOnlyGame(game);
     if (availability === "installed" && remoteOnly) {
       return false;
     }
@@ -156,14 +155,20 @@ function parsedDate(value) {
   return Number.isFinite(timestamp) ? timestamp : null;
 }
 
+export function isRemoteOnlyGame(game) {
+  return String(game.sync_state).toLowerCase().replace(/[^a-z]/g, "") === "remoteonly";
+}
+
+export function hasLocalGameFile(game) {
+  return typeof game.local_file_path === "string" && game.local_file_path.trim().length > 0;
+}
+
 export function prioritizeInstalledGames(games) {
   const installed = [];
   const cloudOnly = [];
 
   for (const game of games) {
-    const hasLocalFile =
-      typeof game.local_file_path === "string" && game.local_file_path.trim().length > 0;
-    (hasLocalFile ? installed : cloudOnly).push(game);
+    (hasLocalGameFile(game) ? installed : cloudOnly).push(game);
   }
 
   return [...installed, ...cloudOnly];
