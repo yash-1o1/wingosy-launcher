@@ -83,6 +83,7 @@ export default function ImmersiveLibrary({
   const scrollRef = useRef(null);
   const platformPickerRef = useRef(null);
   const sortPickerRef = useRef(null);
+  const lastVerticalMove = useRef(null);
   const { colors } = useAppTheme();
   const { getProgress, activeCount } = useRomDownloads();
 
@@ -182,7 +183,10 @@ export default function ImmersiveLibrary({
     selectSection(next.id);
   }
 
-  function selectTile(index) {
+  function selectTile(index, column = null) {
+    lastVerticalMove.current = column === null
+      ? null
+      : { column, index, games: visibleGames, gridColumns };
     onSelectedIndexChange(index);
     const tile = tileAt(gridRef.current, index);
     focusTile(tile);
@@ -190,7 +194,10 @@ export default function ImmersiveLibrary({
   }
 
   function handleKeyDown(e) {
-    if (e.key === "Tab") setKeyboardNavigation(true);
+    if (e.key === "Tab") {
+      lastVerticalMove.current = null;
+      setKeyboardNavigation(true);
+    }
     if (e.target instanceof HTMLSelectElement) return;
 
     if (e.key === "F11") {
@@ -271,6 +278,7 @@ export default function ImmersiveLibrary({
     }
 
     let next = selectedIndex;
+    let column = null;
 
     switch (e.key) {
       case "ArrowLeft":
@@ -280,11 +288,20 @@ export default function ImmersiveLibrary({
         next = Math.min(visibleGames.length - 1, selectedIndex + 1);
         break;
       case "ArrowUp":
-        next = Math.max(0, selectedIndex - gridColumns);
+      case "ArrowDown": {
+        const row = Math.floor(selectedIndex / gridColumns);
+        const nextRowStart = (row + (e.key === "ArrowUp" ? -1 : 1)) * gridColumns;
+        if (nextRowStart < 0 || nextRowStart >= visibleGames.length) break;
+
+        const previous = lastVerticalMove.current;
+        column = previous?.index === selectedIndex &&
+          previous.games === visibleGames &&
+          previous.gridColumns === gridColumns
+          ? previous.column
+          : selectedIndex % gridColumns;
+        next = Math.min(visibleGames.length - 1, nextRowStart + column);
         break;
-      case "ArrowDown":
-        next = Math.min(visibleGames.length - 1, selectedIndex + gridColumns);
-        break;
+      }
       case "Enter":
         e.preventDefault();
         onSelectGame(visibleGames[selectedIndex]);
@@ -296,7 +313,7 @@ export default function ImmersiveLibrary({
     setKeyboardNavigation(true);
     if (next !== selectedIndex) {
       e.preventDefault();
-      selectTile(next);
+      selectTile(next, column);
     }
   }
 
@@ -307,6 +324,7 @@ export default function ImmersiveLibrary({
       ref={rootRef}
       onKeyDown={handleKeyDown}
       onPointerDown={(e) => {
+        lastVerticalMove.current = null;
         setKeyboardNavigation(false);
         if (!(e.target instanceof HTMLSelectElement)) rootRef.current?.focus?.();
       }}

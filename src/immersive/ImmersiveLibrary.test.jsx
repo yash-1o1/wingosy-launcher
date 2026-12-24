@@ -253,6 +253,34 @@ describe("Immersive Installed view", () => {
 describe("Immersive library density", () => {
   afterEach(cleanup);
 
+  it("keeps the preferred column through a short row until moving horizontally", () => {
+    const games = Array.from({ length: 6 }, (_, id) => ({ id, name: `Game ${id + 1}` }));
+    render(<LibraryFixture games={games} gridColumns={4} />);
+    const library = screen.getByTestId("immersive-library");
+    const press = (key) => fireEvent.keyDown(library, { key });
+    const game = (number) => screen.getByRole("button", { name: `Game ${number}` });
+
+    press("ArrowRight");
+    press("ArrowRight");
+    press("ArrowRight");
+    expect(game(4)).toHaveFocus();
+    press("ArrowUp");
+    expect(game(4)).toHaveFocus();
+
+    press("ArrowDown");
+    expect(game(6)).toHaveFocus();
+    press("ArrowDown");
+    expect(game(6)).toHaveFocus();
+    press("ArrowUp");
+    expect(game(4)).toHaveFocus();
+
+    press("ArrowDown");
+    press("ArrowLeft");
+    expect(game(5)).toHaveFocus();
+    press("ArrowUp");
+    expect(game(1)).toHaveFocus();
+  });
+
   it.each([4, 5, 6])("shows %i columns and uses them for vertical navigation", (gridColumns) => {
     const games = Array.from({ length: 14 }, (_, id) => ({ id, name: `Game ${String(id).padStart(2, "0")}` }));
     render(<LibraryFixture games={games} gridColumns={gridColumns} />);
