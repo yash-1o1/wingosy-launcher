@@ -22,9 +22,9 @@ branding, release metadata, obsolete intermediate fixes, or code verbatim.
 - Argosy: `C:\Users\yash6\repos\argosy-launcher`
 - Wingosy: `C:\Users\yash6\repos\wingosy-launcher`
 - Argosy first commit: `900808dc5c938f0e42b779b4c1240a41d8bc4414` — Initial commit: Argosy Launcher
-- Argosy baseline observed: `fb75216c894258eff3961c5c0267320cea4d91c8` — verified 2026-12-24
+- Argosy baseline observed: `fb75216c894258eff3961c5c0267320cea4d91c8` — verified 2026-12-25
 - Baseline history size: 4,441 commits on `origin/main`
-- Wingosy baseline observed: `51adb32` — 2026-12-24 synced `origin/main`
+- Wingosy baseline observed: `bd178ee` — 2026-12-25 synced `origin/main`
 - Audit direction: oldest → newest, first-parent-independent chronological order from `git log --reverse origin/main`
 
 ### Baseline correction (2026-09-23)
@@ -410,11 +410,11 @@ code paths still relies on CI on `windows-latest`.
 
 ## Audit cursor
 
-- Last fully audited Argosy commit: `86a9d636b652e0ccb6f50bc39a1c983d5a255670`
-- Next Argosy commit: `52791ed734d04861382ba6a72a4165fdaaecacb9`
-- Audited: 761 / 4,441 baseline commits
-- Portable candidates waiting: 183
-- Last tracker update: 2026-12-24
+- Last fully audited Argosy commit: `eefbf381c17bf7f31f94bef0d4d995f45833cec4`
+- Next Argosy commit: `bfacef01ece6b27b97de6903824c5255bd67bf69`
+- Audited: 768 / 4,441 baseline commits
+- Portable candidates waiting: 185
+- Last tracker update: 2026-12-25
 
 The first automated parity run must begin with `900808d`. A run may inspect as
 many consecutive commits as needed to locate one or two coherent features, but
@@ -1185,6 +1185,13 @@ must record every inspected commit before advancing this cursor.
 | 759 | `7ef82be` | 2026-02-22 | Fix volume slider twitch from system observer feedback loop | not-portable | The fix suppresses Android device-volume observer feedback during a drag. Wingosy's volume slider controls launcher audio directly. |
 | 760 | `9a7b77b` | 2026-02-22 | Bump version to 1.0.0-beta.10 | non-feature | Android release metadata only. |
 | 761 | `86a9d63` | 2026-02-22 | Fix save conflict timestamps and show uploading device name | candidate | Compare the verified local file modification time against the conflicting RomM save's timestamp. Display an uploading device only when RomM identifies its role explicitly. |
+| 762 | `52791ed` | 2026-02-22 | Add DraStic legacy mode toggle for older versions using file:// URIs | not-portable | Older Android DraStic releases need a different intent payload. Wingosy passes native Windows paths to its supported DS emulators. |
+| 763 | `07e7630` | 2026-02-22 | Add per-platform emulator display target for dual-screen mode | candidate | Add a per-platform override to the existing optional monitor targeting candidate once Windows launch routes and monitor identity are verified. |
+| 764 | `3c70e95` | 2026-02-22 | Add per-game core selection for both single and dual-screen modes | candidate | Wingosy provides a per-platform RetroArch core selector. Per-game selection needs a working picker in both detail views and verified precedence for installed compatible cores. |
+| 765 | `b5e1626` | 2026-02-22 | Fix DuckStation permission denied on Android 16 by using content:// URIs | not-portable | Android scoped storage requires a read grant on the DuckStation intent. Wingosy launches the Windows executable directly. |
+| 766 | `2d0f176` | 2026-02-23 | Fix built-in emulator on secondary display and rewrite OSOT input routing | already-covered | Immersive already maps the left stick to directional navigation. The remaining changes concern Android activity sessions, companion routing, and the built-in renderer. |
+| 767 | `8ff2353` | 2026-02-23 | Fix display role swap not updating primary screen and touch focus steal | not-portable | The fix repairs screen-role callbacks and Android activity focus forwarding in companion mode. |
+| 768 | `eefbf38` | 2026-02-23 | Fix footer hint overflow on smaller displays and library filter scope | implemented | The Immersive help bar wraps and hides lower-priority hints as its own width shrinks. It occupies layout space below the content. Wingosy's Installed view is explicitly selected and All still includes cloud-only games. |
 
 ## Implemented parity outside the chronological audit
 
@@ -1222,7 +1229,8 @@ Argosy commits must still be recorded when encountered.
 | `c62bb43`, `beab044`, `62142ae` | Customizable home background, image treatment, and external image cache | Add game-art/custom-image selection plus blur, saturation, and opacity controls with readable overlays and equivalent desktop/immersive settings access; cache authorized screenshots/backgrounds safely for offline details, with an on-demand full-cache validation action and visible progress. |
 | `3fdd187`, `60ca11f`, `12397d9`, `884575a`, `f40399e`, `28ecc3c`, `bcbab72`, `844fb14`, `57c0626`, `4c2cec3`, `a67d316`, `ded26d1` | Named RomM save channels and timeline restore | Prove current RomM channel contracts live, model active-slot timestamps, new-game isolation, and duplicate handling, retain reversible backups, and expose equivalent pointer and immersive-controller controls. Preserve the chosen channel through uploads and retries and recover missing active timestamps from verified cache metadata. Show launch progress only after the Windows launch lifecycle distinguishes process start from session completion. Show local and server-only channels in one list with history and restoration progress. Verify archive layout and save identifiers before caching or replacing files, keep rolling snapshots bounded, retry device acknowledgement, and allow an explicit server refresh. Verify rollback before switching to an empty channel or replacing the active save. Use stable row identities for both cached and server-only entries. |
 | `ea8b196`, `8fc59ff`, `01f18d5`, `47b59a4`, `463f53a`, `86a9d63` | Persistent save-sync status and progress UX | Surface per-game local/server state, conflicts, errors, explicit sync steps, and effective save paths without blocking launch; retain warning recovery and verify conflict semantics against a live RomM server. Check queued background operations before writing and let the user resolve or defer verified conflicts. Use a verified last-uploaded hash to avoid repeat prompts for unchanged content and show channel names and comparable metadata for actionable conflicts. Use the verified local file and conflicting remote version timestamps. Display uploading-device attribution only if supported by the server. Verify file and archive comparisons for each channel, and retain pending work when background sync finds a conflict. |
-| `90cda0e`, `0c32360`, `459f861`, `d7a1da6` | Optional emulator monitor targeting | Verify display options for Windows emulators before exposing a target. Preserve default behavior when support, the configured display, or the identity of the running emulator window cannot be established. Carry the opt-in display through all launch entry points and handle display reattachment safely. |
+| `90cda0e`, `0c32360`, `459f861`, `d7a1da6`, `07e7630` | Optional emulator monitor targeting | Verify display options for Windows emulators before exposing a target. Support an optional platform override and fall back to default behavior when support, the configured display, or the identity of the running emulator window cannot be established. Carry the opt-in display through all launch entry points and handle display reattachment safely. |
+| `3c70e95` | Per-game RetroArch core selection | Reuse the installed compatible core inventory in Desktop and Immersive game details. An explicit choice takes precedence over the platform default. Clearing it or losing access to the chosen core returns to normal platform resolution. |
 | `dc611c4` | RetroArch platform coverage and missing-emulator status | Verify official Windows core availability and names for Atari Jaguar, Atari 8-bit, ColecoVision, and ZX Spectrum. Use the same native resolution as game launch to distinguish missing emulators and cores, and link to the existing setup where applicable. |
 | `c31c87c` | Legacy timestamped latest-save compatibility | Verify current RomM slot metadata and update-failure behavior against live data, then recognize timestamp-tagged latest filenames only where slot metadata is absent and preserve negotiated conflict safety. |
 | `b40a188`, `ad28ae8` | Opt-in bidirectional favorites sync through RomM collections | Verify the current Collections API, merge local and remote favorites on first sync, persist retryable local changes, and avoid destructive reconciliation when a device was offline or a collection is unavailable. |
@@ -1346,6 +1354,7 @@ chronological work can proceed safely.
 | 2026-12-22 | `d731477..41d76ab` inclusive (2 commits) | Offer nine library sort fields in Desktop and Immersive All | Same commit as this entry | 44 targeted and 137 full frontend tests, typecheck, lint (0 errors, 8 existing warnings), production build (chunk-size warning), and Git diff checks passed locally. Tests simulated input and sort changes. | Refreshed Argosy baseline to `fb75216c8` / 4,441 and advanced to commit 751. Grouped sort sections remain a candidate, for 181 total. Argos social integration and opt-in RomM sync for personal ratings, difficulty, and completion remain open. |
 | 2026-12-23 | `0080e39..a63db5b` inclusive (5 commits) | Add an Installed view with controller navigation, platform filtering, sorting, and alphabetical jumps in Immersive | Same commit as this entry | 34 targeted and 139 full frontend tests, typecheck, lint (0 errors, 8 existing warnings), production build (chunk-size warning), and Git diff checks passed locally. Tests used simulated input and library data. | Verified Argosy baseline `fb75216c8` / 4,441 and advanced to commit 756. Added sticky-column navigation to the backlog, for 182 candidate dispositions. Argos social integration and opt-in RomM sync for personal ratings, difficulty, and completion remain open. |
 | 2026-12-24 | `2840dde..86a9d63` inclusive (5 commits) | Keep the preferred column through incomplete rows in the Immersive grid | Same commit as this entry | 20 targeted and 140 full frontend tests, typecheck, lint (0 errors, 8 existing warnings), production build (chunk-size warning), and Git diff checks passed locally. Tests simulated keyboard and gamepad events. | Verified Argosy baseline `fb75216c8` / 4,441 and advanced to commit 761. Resolved the sticky-column candidate `0879999` and added two candidates for platform support and verified save-conflict metadata, for 183 candidate dispositions. Both existing product decisions remain open. |
+| 2026-12-25 | `52791ed..eefbf38` inclusive (7 commits) | Fit Immersive shortcut hints into narrow layouts without covering the content | Same commit as this entry | 22 targeted and 140 full frontend tests, typecheck, lint (0 errors, 8 existing warnings), production build (chunk-size warning), and Git diff checks passed. Headless Chrome verified the rendered footer for five views at 350, 640, and 1,200 px. | Verified Argosy baseline `fb75216c8` / 4,441 and advanced to commit 768. Added two candidates for per-platform monitor targeting and per-game core selection, for 185 candidate dispositions. Both existing product decisions remain open. |
 
 ## Completion rule
 

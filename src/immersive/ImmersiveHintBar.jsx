@@ -1,12 +1,21 @@
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Stack from "@mui/material/Stack";
-import Divider from "@mui/material/Divider";
 import { alpha } from "@mui/material/styles";
 
-function Hint({ label, detail }) {
+function Hint({ label, detail, hideBelow }) {
   return (
-    <Stack direction="row" spacing={1} alignItems="center">
+    <Stack
+      direction="row"
+      spacing={1}
+      useFlexGap
+      alignItems="center"
+      sx={{
+        maxWidth: "100%",
+        overflowWrap: "anywhere",
+        ...(hideBelow && { [`@container immersive-hints (max-width: ${hideBelow}px)`]: { display: "none" } }),
+      }}
+    >
       <Box
         sx={(t) => ({
           px: 1,
@@ -33,14 +42,14 @@ export default function ImmersiveHintBar({ view, visible = true }) {
   const hints =
     view === "details"
       ? [
-          { label: "D-pad / Stick", detail: "Navigate" },
+          { label: "D-pad / Stick", detail: "Navigate", hideBelow: 440 },
           { label: "A / Enter", detail: "Play" },
           { label: "B / Esc / Home", detail: "Back to library" },
           { label: "View / H", detail: "Hide help" },
         ]
       : view === "settings"
         ? [
-            { label: "D-pad / Stick", detail: "Navigate" },
+            { label: "D-pad / Stick", detail: "Navigate", hideBelow: 440 },
             { label: "A / Enter", detail: "Select" },
             { label: "B / Esc / Home", detail: "Back to library" },
             { label: "View / H", detail: "Hide help" },
@@ -51,12 +60,12 @@ export default function ImmersiveHintBar({ view, visible = true }) {
               { label: "View / H", detail: "Hide help" },
             ]
         : [
-            { label: "D-pad / Stick", detail: "Move" },
+            { label: "D-pad / Stick", detail: "Move", hideBelow: 640 },
             { label: "A / Enter", detail: "Open" },
-            { label: "Y / F", detail: "Favorite" },
+            { label: "Y / F", detail: "Favorite", hideBelow: 440 },
             { label: "B / Esc", detail: "Exit" },
             { label: "LB/RB", detail: "Switch library view" },
-            { label: "Menu / S", detail: "Settings" },
+            { label: "Menu / S", detail: "Settings", hideBelow: 440 },
             { label: "View / H", detail: "Hide help" },
           ];
 
@@ -64,12 +73,11 @@ export default function ImmersiveHintBar({ view, visible = true }) {
     <Box
       data-testid="immersive-hintbar"
       sx={(t) => ({
-        position: "fixed",
-        left: 18,
-        right: 18,
-        bottom: 16,
-        zIndex: 2000,
-        pointerEvents: "none",
+        flexShrink: 0,
+        containerType: "inline-size",
+        containerName: "immersive-hints",
+        mx: 2.25,
+        mb: 2,
         borderRadius: 3,
         px: 2.25,
         py: 1.4,
@@ -80,9 +88,9 @@ export default function ImmersiveHintBar({ view, visible = true }) {
         boxShadow: `0 18px 60px ${alpha("#000", 0.52)}`,
       })}
     >
-      <Stack direction="row" spacing={1.5} alignItems="center" divider={<Divider flexItem orientation="vertical" sx={{ opacity: 0.16 }} />}>
-        {hints.map((h) => (
-          <Hint key={`${h.label}-${h.detail}`} label={h.label} detail={h.detail} />
+      <Stack direction="row" useFlexGap alignItems="center" sx={{ flexWrap: "wrap", columnGap: 2.5, rowGap: 1 }}>
+        {hints.map(({ label, detail, hideBelow }) => (
+          <Hint key={label} label={label} detail={detail} hideBelow={hideBelow} />
         ))}
       </Stack>
     </Box>
