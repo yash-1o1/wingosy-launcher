@@ -52,6 +52,11 @@ function dispatchLibraryKey(key) {
 function dispatchKey(key) {
   try {
     const evt = buildKeydown(key);
+    const activeElement = document.activeElement;
+    if (activeElement?.closest("[data-gamepad-dialog]")) {
+      activeElement.dispatchEvent(evt);
+      return;
+    }
     // Shell routing (Escape, hints, launch) listens on `window` in `ImmersiveModeApp`.
     window.dispatchEvent(evt);
     // Library grid listens on its root `[data-testid="immersive-library"]`, not on `window`.

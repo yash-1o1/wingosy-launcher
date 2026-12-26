@@ -368,6 +368,54 @@ impl EmulatorLauncher {
     }
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub enum LaunchResult {
+    Success {
+        duration_minutes: i32,
+        exit_code: Option<i32>,
+        command: Option<LaunchCommand>,
+    },
+    DryRun {
+        command: LaunchCommand,
+    },
+    FileNotFound(String),
+    EmulatorNotInstalled {
+        name: String,
+        id: String,
+    },
+    EmulatorNotConfigured {
+        platform: String,
+    },
+}
+
+impl LaunchResult {
+    pub fn is_success(&self) -> bool {
+        matches!(self, LaunchResult::Success { .. } | LaunchResult::DryRun { .. })
+    }
+
+    pub fn command(&self) -> Option<&LaunchCommand> {
+        match self {
+            LaunchResult::Success { command, .. } => command.as_ref(),
+            LaunchResult::DryRun { command } => Some(command),
+            _ => None,
+        }
+    }
+
+    pub fn error_message(&self) -> Option<String> {
+        match self {
+            LaunchResult::Success { .. } => None,
+            LaunchResult::DryRun { .. } => None,
+            LaunchResult::FileNotFound(path) => Some(format!("ROM file not found: {}", path)),
+            LaunchResult::EmulatorNotInstalled { name, .. } => {
+                Some(format!("{} is not installed", name))
+            }
+            LaunchResult::EmulatorNotConfigured { platform } => {
+                Some(format!("No emulator configured for {}", platform))
+            }
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::{launch_log_entry, rounded_play_minutes, select_retroarch_core, LaunchCommand};
@@ -460,53 +508,5 @@ mod tests {
         assert_eq!(rounded_play_minutes(30), 1);
         assert_eq!(rounded_play_minutes(89), 1);
         assert_eq!(rounded_play_minutes(90), 2);
-    }
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub enum LaunchResult {
-    Success {
-        duration_minutes: i32,
-        exit_code: Option<i32>,
-        command: Option<LaunchCommand>,
-    },
-    DryRun {
-        command: LaunchCommand,
-    },
-    FileNotFound(String),
-    EmulatorNotInstalled {
-        name: String,
-        id: String,
-    },
-    EmulatorNotConfigured {
-        platform: String,
-    },
-}
-
-impl LaunchResult {
-    pub fn is_success(&self) -> bool {
-        matches!(self, LaunchResult::Success { .. } | LaunchResult::DryRun { .. })
-    }
-
-    pub fn command(&self) -> Option<&LaunchCommand> {
-        match self {
-            LaunchResult::Success { command, .. } => command.as_ref(),
-            LaunchResult::DryRun { command } => Some(command),
-            _ => None,
-        }
-    }
-
-    pub fn error_message(&self) -> Option<String> {
-        match self {
-            LaunchResult::Success { .. } => None,
-            LaunchResult::DryRun { .. } => None,
-            LaunchResult::FileNotFound(path) => Some(format!("ROM file not found: {}", path)),
-            LaunchResult::EmulatorNotInstalled { name, .. } => {
-                Some(format!("{} is not installed", name))
-            }
-            LaunchResult::EmulatorNotConfigured { platform } => {
-                Some(format!("No emulator configured for {}", platform))
-            }
-        }
     }
 }

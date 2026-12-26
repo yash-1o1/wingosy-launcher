@@ -1,5 +1,7 @@
-import { renderHook } from "@testing-library/react";
+import { createElement } from "react";
+import { act, cleanup, render, renderHook, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import CollectionPickerDialog from "../components/game/CollectionPickerDialog";
 import { useGamepadKeyboardMapper } from "./useGamepadKeyboardMapper";
 
 describe("useGamepadKeyboardMapper", () => {
@@ -33,6 +35,7 @@ describe("useGamepadKeyboardMapper", () => {
   });
 
   afterEach(() => {
+    cleanup();
     window.removeEventListener("keydown", recordKey);
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
@@ -88,6 +91,38 @@ describe("useGamepadKeyboardMapper", () => {
     } finally {
       library.remove();
     }
+  });
+
+  it("moves and selects within the collection picker without activating the underlying view", () => {
+    const onPick = vi.fn();
+    const onClose = vi.fn();
+    render(createElement(CollectionPickerDialog, {
+      open: true,
+      gameName: "Test game",
+      collections: [
+        { id: 1, name: "First" },
+        { id: 2, name: "Smart", is_smart: true },
+        ...Array.from({ length: 12 }, (_, index) => ({ id: index + 3, name: `Manual ${index + 1}` })),
+      ],
+      onPick,
+      onClose,
+    }));
+
+    expect(screen.getByRole("button", { name: "First" })).toHaveFocus();
+    expect(screen.queryByRole("button", { name: "Smart" })).not.toBeInTheDocument();
+    act(() => {
+      for (let press = 0; press < 14; press++) poll(0, 0.7);
+    });
+    expect(screen.getByRole("button", { name: "Manual 12" })).toHaveFocus();
+    act(() => {
+      pad.buttons[0] = { pressed: true };
+      poll(0, 0);
+      poll(0, 0);
+    });
+    expect(onPick).toHaveBeenCalledExactlyOnceWith(14);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(recordKey.mock.calls.filter(([event]) => event.key === "Enter")[0][0].target)
+      .toBe(screen.getByRole("button", { name: "Manual 12" }));
   });
 
   it.each([
