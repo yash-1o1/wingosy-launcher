@@ -22,9 +22,9 @@ branding, release metadata, obsolete intermediate fixes, or code verbatim.
 - Argosy: `C:\Users\yash6\repos\argosy-launcher`
 - Wingosy: `C:\Users\yash6\repos\wingosy-launcher`
 - Argosy first commit: `900808dc5c938f0e42b779b4c1240a41d8bc4414` — Initial commit: Argosy Launcher
-- Argosy baseline observed: `fd882d383469921c27a9cd049c2eec0c84786aac` — verified 2026-12-26
-- Baseline history size: 4,622 commits on `origin/main`
-- Wingosy baseline observed: `f291946` — 2026-12-26 synced `origin/main`
+- Argosy baseline observed: `a6bd42b1cb5878c93bfafbfb36042ee79dae5487` — verified 2026-12-27
+- Baseline history size: 4,639 commits on `origin/main`
+- Wingosy baseline observed: `287107b` — 2026-12-27 synced `origin/main`
 - Audit direction: oldest → newest, first-parent-independent chronological order from `git log --reverse origin/main`
 
 ### Baseline correction (2026-09-23)
@@ -410,11 +410,11 @@ code paths still relies on CI on `windows-latest`.
 
 ## Audit cursor
 
-- Last fully audited Argosy commit: `7b8780b18f7f452e7c749d1077bdd1907f2c913f`
-- Next Argosy commit: `0bbe506b410786b1e58d7351ad7c4028a09d8a6c`
-- Audited: 778 / 4,622 baseline commits
-- Portable candidates waiting: 189
-- Last tracker update: 2026-12-26
+- Last fully audited Argosy commit: `e96554e352d056199237b9fef0a9765e2665ed1d`
+- Next Argosy commit: `755a62151278db19388be548eaec6af3dee4a090`
+- Audited: 782 / 4,639 baseline commits
+- Portable candidates waiting: 190
+- Last tracker update: 2026-12-27
 
 The first automated parity run must begin with `900808d`. A run may inspect as
 many consecutive commits as needed to locate one or two coherent features, but
@@ -1202,6 +1202,10 @@ must record every inspected commit before advancing this cursor.
 | 776 | `5aaeaf7` | 2026-02-25 | Detect emulator exit on secondary display and end stale sessions | already-covered | Wingosy waits for the Windows emulator child process to exit before recording the completed session. The secondary Android activity and package-visibility checks are specific to Argosy. |
 | 777 | `fc653ad` | 2026-02-25 | Extract settings section input handlers and add item enums (Phase 2) | non-feature | Internal refactor of Compose selection and modal input routing. |
 | 778 | `7b8780b` | 2026-02-25 | Clean up input handlers and fix modal focus issues | implemented | `88969b4` adds keyboard and gamepad focus navigation to the shared local collection picker. Native focus keeps long lists scrolled to the active manual collection. RomM collection writes remain in the collections backlog. |
+| 779 | `0bbe506` | 2026-02-25 | Bump version to 1.0.0-beta.12 | non-feature | Android release metadata only. |
+| 780 | `eaf3d8b` | 2026-02-25 | Fix games landing on wrong platform during sync | candidate | Wingosy already prefers a ROM's response slug. Verify per-platform request filtering across supported RomM versions and scope upserts and cleanup using returned numeric platform IDs, especially for mixed results and missing slugs. |
+| 781 | `0e592a9` | 2026-02-25 | Bump version to 1.0.0-beta.13 | non-feature | Android release metadata only. |
+| 782 | `e96554e` | 2026-02-25 | Center focused card dynamically and add touch-scroll snap on dual-screen carousel | implemented | Adapted viewport-aware centering to the Immersive grid: navigation brings a newly clipped row toward the viewport midpoint and leaves visible rows in place. Oversized tiles align to the top. Touch scrolling follows the Windows grid's native behavior. |
 
 ## Implemented parity outside the chronological audit
 
@@ -1245,7 +1249,7 @@ Argosy commits must still be recorded when encountered.
 | `c31c87c` | Legacy timestamped latest-save compatibility | Verify current RomM slot metadata and update-failure behavior against live data, then recognize timestamp-tagged latest filenames only where slot metadata is absent and preserve negotiated conflict safety. |
 | `b40a188`, `ad28ae8` | Opt-in bidirectional favorites sync through RomM collections | Verify the current Collections API, merge local and remote favorites on first sync, persist retryable local changes, and avoid destructive reconciliation when a device was offline or a collection is unavailable. |
 | `0ac5cc1`, `cc54e4b`, `1b7d605`, `10112cb` | Local weekly game recommendations with repeat avoidance | Define deterministic/testable scoring from local play history, distinguish installed and downloadable suggestions, generate a larger candidate pool, exclude completed/abandoned games, de-emphasize favorites, and expose the rail consistently in desktop and immersive modes. |
-| `13c7946`, `cf81ce9`, `beabc08`, `ff73788`, `2726a12`, `df21c09`, `2887503`, `28e9098`, `466bfa5`, `caa0b47`, `28e6c15`, `c09361f` | Preserve distinct RomM platform-version identity | Store the remote numeric platform ID and display name separately from Wingosy's canonical emulator slug, migrate existing games and dependent rows without destructive guessing or foreign-key gaps, use the slug for local paths, scope per-platform cleanup so same-slug versions cannot affect one another, and show full remote names consistently where short labels collide. Test same-slug records with different remote filesystem slugs and ambiguous legacy records with missing filesystem slugs. Preserve local-only games and dependent settings in one transaction and skip uncertain matches. |
+| `13c7946`, `cf81ce9`, `beabc08`, `ff73788`, `2726a12`, `df21c09`, `2887503`, `28e9098`, `466bfa5`, `caa0b47`, `28e6c15`, `c09361f`, `eaf3d8b` | Preserve distinct RomM platform-version identity | Store the remote numeric platform ID and display name separately from Wingosy's canonical emulator slug, migrate existing games and dependent rows without destructive guessing or foreign-key gaps, use the slug for local paths, scope per-platform cleanup so same-slug versions cannot affect one another, and show full remote names consistently where short labels collide. Test same-slug records with different remote filesystem slugs and ambiguous legacy records with missing filesystem slugs. Preserve local-only games and dependent settings in one transaction and skip uncertain matches. Verify per-platform list filters across supported versions and scope writes and cleanup using the numeric platform identity returned for each ROM. |
 | `df8dbc7`, `ba45557`, `eb70373` | Detect and apply updates to managed Windows emulators | Track installed release identities for managed installations, compare version or commit tags when verified, cache and throttle upstream checks, show available updates and any ambiguous compatible Windows variants, and use the managed installer with confirmation and recovery. Keep external executables outside the update flow. |
 | `59c010f`, `3f33cd7`, `953070c`, `3cd1efd`, `38bb34b`, `e9b9f82`, `f988be0` | RetroArch save-state snapshots tied to local save channels | Discover configured or overridden state directories, cache state/screenshot pairs with core identity and version, suppress stale auto-state replay after non-latest restores, restore/delete state reversibly with save-channel changes, and prove process-exit timing before considering any server sync. |
 | `c7cb490` | Opt-in inactivity dimmer for OLED/handheld displays | Dim only the launcher after configurable inactivity, wake immediately on pointer, keyboard, or controller input, and avoid changing Windows display state or active emulator windows. |
@@ -1366,6 +1370,7 @@ chronological work can proceed safely.
 | 2026-12-24 | `2840dde..86a9d63` inclusive (5 commits) | Keep the preferred column through incomplete rows in the Immersive grid | Same commit as this entry | 20 targeted and 140 full frontend tests, typecheck, lint (0 errors, 8 existing warnings), production build (chunk-size warning), and Git diff checks passed locally. Tests simulated keyboard and gamepad events. | Verified Argosy baseline `fb75216c8` / 4,441 and advanced to commit 761. Resolved the sticky-column candidate `0879999` and added two candidates for platform support and verified save-conflict metadata, for 183 candidate dispositions. Both existing product decisions remain open. |
 | 2026-12-25 | `52791ed..eefbf38` inclusive (7 commits) | Fit Immersive shortcut hints into narrow layouts without covering the content | Same commit as this entry | 22 targeted and 140 full frontend tests, typecheck, lint (0 errors, 8 existing warnings), production build (chunk-size warning), and Git diff checks passed. Headless Chrome verified the rendered footer for five views at 350, 640, and 1,200 px. | Verified Argosy baseline `fb75216c8` / 4,441 and advanced to commit 768. Added two candidates for per-platform monitor targeting and per-game core selection, for 185 candidate dispositions. Both existing product decisions remain open. |
 | 2026-12-26 | `bfacef0..7b8780b` inclusive (10 commits) | Add controller navigation to the collection picker and clear the Rust 1.101.0 Clippy failure | `88969b4` | 16 targeted and 141 full frontend tests, typecheck, lint (8 existing warnings), production build (chunk-size warning), five targeted Rust tests, strict Clippy with local Rust 1.96.0, and Git diff checks passed. Headless Chrome verified focus, scrolling, selection, and Escape with 50 collections. Smart App Control remains enforced and can block unsigned build scripts. Windows CI `51979745927` passed the full gate on the current stable toolchain. | Verified Argosy baseline `fd882d383` / 4,622 and advanced to commit 778. Added four candidate dispositions, for 189 total. Both existing product decisions remain open. |
+| 2026-12-27 | `0bbe506..e96554e` inclusive (4 commits) | Center newly clipped focus rows in the Immersive game grid | Same commit as this entry | 19 targeted and 142 full frontend tests, typecheck, lint (8 existing warnings), production build (chunk-size warning), and Git diff checks passed. Headless Chrome verified centering and stable movement within a visible row in the Immersive library at two heights with fixture data. | Refreshed Argosy baseline to `a6bd42b1c` / 4,639, advanced to commit 782, and added one platform-filtering candidate, for 190 total. Both existing product decisions remain open. |
 
 ## Completion rule
 

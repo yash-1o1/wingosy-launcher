@@ -3,18 +3,19 @@ export function scrollFocusedTileIntoView(container, tile, padding = 24) {
 
   const containerRect = container.getBoundingClientRect();
   const tileRect = tile.getBoundingClientRect();
-  const visibleTop = containerRect.top + padding;
-  const visibleBottom = containerRect.bottom - padding;
+  const viewportHeight = containerRect.bottom - containerRect.top;
+  if (viewportHeight <= 0) return false;
 
-  if (tileRect.bottom > visibleBottom) {
-    container.scrollTop += tileRect.bottom - visibleBottom;
-    return true;
-  }
+  const inset = viewportHeight > padding * 2 ? padding : 0;
+  const visibleTop = containerRect.top + inset;
+  const visibleBottom = containerRect.bottom - inset;
+  if (tileRect.top >= visibleTop && tileRect.bottom <= visibleBottom) return false;
 
-  if (tileRect.top < visibleTop) {
-    container.scrollTop -= visibleTop - tileRect.top;
-    return true;
-  }
+  const room = visibleBottom - visibleTop - (tileRect.bottom - tileRect.top);
+  const targetTop = visibleTop + Math.max(0, room / 2);
+  const offset = tileRect.top - targetTop;
+  if (Math.abs(offset) < 1) return false;
 
-  return false;
+  container.scrollTop += offset;
+  return true;
 }
