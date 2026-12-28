@@ -1,4 +1,3 @@
-import { useMemo, useState } from "react";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import LinearProgress from "@mui/material/LinearProgress";
@@ -7,7 +6,6 @@ import FavoriteIcon from "@mui/icons-material/Favorite";
 import CloudIcon from "@mui/icons-material/Cloud";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import { alpha } from "@mui/material/styles";
-import { convertFileSrc } from "@tauri-apps/api/core";
 import { useAppTheme } from "../ThemeContext";
 import { platformBadgeLabel } from "../utils/platformIcons";
 import { isRecentlyAddedUnplayed } from "../utils/gameBadges";
@@ -18,6 +16,7 @@ import {
   platformBadgeSx,
 } from "../utils/coverAppearance";
 import NewGameBadge from "../components/NewGameBadge";
+import { useCoverImage } from "../components/game/useCoverImage";
 
 const PLATFORM_COLORS = {
   nes: "#e60012",
@@ -60,17 +59,6 @@ const STATUS_BADGE_SX = {
   placeItems: "center",
 };
 
-function isLocalPath(path) {
-  if (!path) return false;
-  return /^[a-zA-Z]:/.test(path) || path.startsWith("\\") || path.startsWith("/");
-}
-
-function getCoverSrc(coverPath) {
-  if (!coverPath) return null;
-  if (isLocalPath(coverPath)) return convertFileSrc(coverPath);
-  return coverPath;
-}
-
 export default function ImmersiveGameTile({
   game,
   focused,
@@ -78,10 +66,8 @@ export default function ImmersiveGameTile({
   onSelect,
   downloadProgress,
 }) {
-  const [imgError, setImgError] = useState(false);
   const { colors, coverAppearance } = useAppTheme();
-  const coverSrc = useMemo(() => getCoverSrc(game.cover_path), [game.cover_path]);
-  const showCover = Boolean(coverSrc) && !imgError;
+  const { coverSrc, showCover, onCoverError } = useCoverImage(game.cover_path);
   const reportedPercent = downloadProgress?.percent;
   const percent = Number.isFinite(reportedPercent) ? Math.min(100, Math.max(0, reportedPercent)) : null;
   const showCoverProgress = showCover && percent != null;
@@ -146,10 +132,11 @@ export default function ImmersiveGameTile({
           {showCover ? (
             <Box
               component="img"
+              key={coverSrc}
               data-immersive-cover={focused ? "selected" : "unselected"}
               src={coverSrc}
               alt={game.name}
-              onError={() => setImgError(true)}
+              onError={onCoverError}
               draggable={false}
               sx={{
                 ...COVER_IMAGE_SX,

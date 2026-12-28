@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import GameCard from "./GameCard";
 import { MuiTestProvider } from "../test/muiHarness";
 
@@ -58,5 +58,32 @@ describe("GameCard new badge", () => {
       </MuiTestProvider>
     );
     expect(screen.getByLabelText("New game")).toBeInTheDocument();
+  });
+});
+
+describe("GameCard cover recovery", () => {
+  it("tries a new cover source after a failure and retries an old source when it returns", () => {
+    const original = "https://example.com/original.png";
+    const replacement = "https://example.com/new.png";
+    const card = (coverPath, isFavorite = false) => (
+      <MuiTestProvider>
+        <GameCard
+          game={{ ...game, cover_path: coverPath, is_favorite: isFavorite }}
+          onClick={vi.fn()}
+          onToggleFavorite={vi.fn()}
+          onLaunch={vi.fn()}
+        />
+      </MuiTestProvider>
+    );
+    const { rerender } = render(card(original));
+    const cover = () => screen.getByRole("img", { name: game.name });
+    fireEvent.error(cover());
+    rerender(card(original, true));
+    expect(screen.queryByRole("img", { name: game.name })).not.toBeInTheDocument();
+
+    rerender(card(replacement));
+    expect(cover()).toHaveAttribute("src", replacement);
+    rerender(card(original));
+    expect(cover()).toHaveAttribute("src", original);
   });
 });

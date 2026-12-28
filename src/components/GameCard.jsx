@@ -9,7 +9,6 @@ import CloudDownloadIcon from "@mui/icons-material/CloudDownload";
 import SportsEsportsIcon from "@mui/icons-material/SportsEsports";
 import CloudIcon from "@mui/icons-material/Cloud";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
-import { convertFileSrc } from "@tauri-apps/api/core";
 import { useAppTheme } from "../ThemeContext";
 import { platformBadgeLabel } from "../utils/platformIcons";
 import { isRecentlyAddedUnplayed } from "../utils/gameBadges";
@@ -19,6 +18,7 @@ import {
   platformBadgeSx,
 } from "../utils/coverAppearance";
 import NewGameBadge from "./NewGameBadge";
+import { useCoverImage } from "./game/useCoverImage";
 
 const PLATFORM_COLORS = {
   // Nintendo
@@ -37,19 +37,6 @@ const PLATFORM_COLORS = {
   vic20: "#8c6e4b", c64: "#40318d", arcade: "#ff6b00", pc: "#00ACC1",
 };
 
-function isLocalPath(path) {
-  if (!path) return false;
-  return /^[a-zA-Z]:/.test(path) || path.startsWith("\\") || path.startsWith("/");
-}
-
-function getCoverSrc(coverPath) {
-  if (!coverPath) return null;
-  if (isLocalPath(coverPath)) {
-    return convertFileSrc(coverPath);
-  }
-  return coverPath;
-}
-
 export default function GameCard({
   game,
   onClick,
@@ -58,12 +45,10 @@ export default function GameCard({
   downloadProgress = null,
   showPlatformBadge = true,
 }) {
-  const [imgError, setImgError] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const { colors, coverAppearance } = useAppTheme();
   const platformColor = PLATFORM_COLORS[game.platform_id] || colors.primary;
-  const coverSrc = getCoverSrc(game.cover_path);
-  const showCover = coverSrc && !imgError;
+  const { coverSrc, showCover, onCoverError } = useCoverImage(game.cover_path);
 
   const isRemoteOnly = game.sync_state === "remote_only" || game.sync_state === "RemoteOnly";
   const hasLocalFile = game.local_file_path && game.local_file_path.length > 0;
@@ -119,9 +104,10 @@ export default function GameCard({
         {showCover ? (
           <Box
             component="img"
+            key={coverSrc}
             src={coverSrc}
             alt={game.name}
-            onError={() => setImgError(true)}
+            onError={onCoverError}
             draggable={false}
             sx={{
               width: "100%",

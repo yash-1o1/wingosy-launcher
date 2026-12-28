@@ -51,10 +51,16 @@ describe("Immersive cover download progress", () => {
   });
 
   it("keeps download progress visible if the cover fails to load", () => {
-    render(tile({ percent: 25 }));
+    const { container, rerender } = render(tile({ percent: 25 }));
     fireEvent.error(screen.getByRole("img", { name: game.name }));
     expect(screen.queryByRole("img", { name: game.name })).not.toBeInTheDocument();
     expect(screen.getByText(game.name)).toBeInTheDocument();
+    expect(screen.getByRole("progressbar", { name: "Download progress" })).toHaveAttribute("aria-valuenow", "25");
+
+    const replacement = "https://example.com/f-zero-repaired.png";
+    rerender(tile({ percent: 25 }, { cover_path: replacement }));
+    expect(screen.getByRole("img", { name: game.name })).toHaveAttribute("src", replacement);
+    expect(container.querySelector('img[alt=""]')).toHaveAttribute("src", replacement);
     expect(screen.getByRole("progressbar", { name: "Download progress" })).toHaveAttribute("aria-valuenow", "25");
   });
 });
