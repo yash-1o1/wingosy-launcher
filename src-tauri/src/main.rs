@@ -100,6 +100,7 @@ fn main() {
             commands::configure_retroarch_cloud_sync,
             commands::disable_retroarch_cloud_sync,
             storage::get_storage_overview,
+            storage::validate_downloads,
             storage::change_roms_directory,
             commands::list_ambient_audio_files,
             commands::connect_romm_with_token,

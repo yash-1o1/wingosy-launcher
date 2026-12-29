@@ -56,6 +56,7 @@ import PaletteIcon from "@mui/icons-material/Palette";
 import DesktopWindowsIcon from "@mui/icons-material/DesktopWindows";
 import SystemUpdateIcon from "@mui/icons-material/SystemUpdate";
 import StorageIcon from "@mui/icons-material/Storage";
+import RomDownloadValidation from "./RomDownloadValidation";
 import DriveFileMoveIcon from "@mui/icons-material/DriveFileMove";
 import VolumeUpIcon from "@mui/icons-material/VolumeUp";
 import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
@@ -2231,6 +2232,7 @@ export default function Settings({
           </Button>
         </Box>
         {scanMessage && <Alert severity={scanMessage.type} sx={{ mt: 2 }}>{scanMessage.message}</Alert>}
+        <RomDownloadValidation />
       </Paper>
 
       <Paper sx={SETTINGS_CARD_GRADIENT_SX}>

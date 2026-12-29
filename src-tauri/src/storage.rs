@@ -62,6 +62,54 @@ pub struct RomMigrationResult {
     pub source_cleanup_failed: usize,
 }
 
+#[derive(Debug, Serialize)]
+pub struct DownloadValidation {
+    present: usize,
+    missing: Vec<String>,
+    unavailable: Vec<String>,
+}
+
+#[tauri::command]
+pub async fn validate_downloads() -> Result<DownloadValidation, String> {
+    tauri::async_runtime::spawn_blocking(|| {
+        let db = Database::open().map_err(|error| error.to_string())?;
+        let games = db.get_all_romm_games().map_err(|error| error.to_string())?;
+        Ok(check_download_paths(&games))
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+fn check_download_paths(games: &[Game]) -> DownloadValidation {
+    let mut report = DownloadValidation {
+        present: 0,
+        missing: Vec::new(),
+        unavailable: Vec::new(),
+    };
+    for game in games {
+        let Some(local_path) = game
+            .local_file_path
+            .as_deref()
+            .filter(|path| !path.is_empty())
+        else {
+            continue;
+        };
+        let path = Path::new(local_path);
+        if !path.is_absolute() {
+            report.unavailable.push(game.name.clone());
+            continue;
+        }
+        match path.try_exists() {
+            Ok(true) => report.present += 1,
+            Ok(false) if path.ancestors().last().is_some_and(|root| root.is_dir()) => {
+                report.missing.push(game.name.clone());
+            }
+            _ => report.unavailable.push(game.name.clone()),
+        }
+    }
+    report
+}
+
 #[tauri::command]
 pub fn get_storage_overview() -> Result<StorageOverview, String> {
     let config = AppConfig::load().map_err(|e| e.to_string())?;
@@ -459,6 +507,37 @@ fn remove_path(path: &Path) -> std::io::Result<()> {
 mod tests {
     use super::*;
     use tempfile::tempdir;
+
+    #[test]
+    fn download_validation_reports_present_missing_and_unavailable_paths() {
+        let temp = tempdir().unwrap();
+        let file = temp.path().join("game.sfc");
+        let folder = temp.path().join("extracted");
+        fs::write(&file, b"rom").unwrap();
+        fs::create_dir(&folder).unwrap();
+
+        let game = |name: &str, path: Option<&Path>| {
+            let mut game = Game::new(name.into(), String::new(), "snes".into());
+            game.local_file_path = path.map(|path| path.to_string_lossy().into_owned());
+            game
+        };
+        let games = [
+            game("ROM file", Some(&file)),
+            game("Extracted game", Some(&folder)),
+            game(
+                "Moved game",
+                Some(&temp.path().join("moved").join("game.sfc")),
+            ),
+            game("Relative path", Some(Path::new("ambiguous.sfc"))),
+            game("Cloud only", None),
+        ];
+        let report = check_download_paths(&games);
+
+        assert_eq!(report.present, 2);
+        assert_eq!(report.missing, ["Moved game"]);
+        assert_eq!(report.unavailable, ["Relative path"]);
+        assert_eq!(fs::read(&file).unwrap(), b"rom");
+    }
 
     #[test]
     fn migration_copy_keeps_source_until_cleanup() {
